@@ -146,8 +146,8 @@ try {
     assert.equal(await p.locator(".detail p:visible").count(), 0);
     assert.equal(await p.locator(".spec").count(), 1);
     assert.equal(
-      await p.locator('a[href^="tel:"],a[href*="wa.me"]').count(),
-      0,
+      await p.locator('.build-caption a[href*="wa.me/919380614590"]').count(),
+      1,
     );
     assert.equal(await p.locator(".study dd").count(), 3);
     await p.click(".study button");

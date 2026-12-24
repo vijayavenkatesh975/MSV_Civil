@@ -47,3 +47,13 @@ After business approval, connect GitHub in Render and create a Static Site from 
 
 Set SITE_URL to the full public HTTPS origin and rebuild for absolute social previews and sitemap.xml. The build also recognizes RENDER_EXTERNAL_URL. Verify robots.txt, sitemap.xml, direct project URLs such as /projects/project-04, and native WhatsApp and call handoff on a real phone before announcing. No paid API or secret is required.
 Project entries can include exterior (three English/Tamil pairs), story (English/Tamil pair), specifications (items with bilingual label and value pairs), and milestones (items with date and bilingual title). When milestones are absent, visitors see a clearly labelled general process instead of project history.
+
+## Project construction sequences
+
+Each projects.json animation path points to one building directory. completed.jpeg is the unmodified photograph, verified against the corresponding local Building N.jpeg. Keep published copies free of sensitive metadata. Retain permission for visible signage. The original building assets folder is local only.
+
+The seven SVG paths in layers.json use a normalized 300 by 300 photo plane. Trace each new building separately. The outline, ground, posts, slabs, openings, roof and finish paths are illustration masks only. They cannot establish actual construction details or dates. Omit animation on projects without artwork.
+
+For a new animation, copy the approved JPEG, trace the paths and run node prepare-stages.mjs with Node 22.13+ and Edge installed. This regenerates the ten WebP stages for every configured project. Back up custom artwork first. To use manual frames, list ten transparent, equally sized, full-frame WebP filenames in order under frames in layers.json. Mobile and missing frames use the traced Canvas version. Reduced motion shows the photo directly. Keep the animation path aligned with the project cover.
+
+Run npm run build followed by node construction-check.mjs for scroll, reverse, skip, replay, per-project request isolation and source comparisons. This last test requires the local originals. Run npm test for site regression coverage.

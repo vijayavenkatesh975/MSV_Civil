@@ -1,3 +1,4 @@
+import Construction from "./Construction";
 import Stage from "./Stage";
 
 const Enquiry = React.lazy(() => import("./Enquiry"));
@@ -53,6 +54,7 @@ gsap.registerPlugin(ScrollTrigger);
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Entry = {
+  animation?: string;
   specifications?: { label: [string, string]; value: [string, string] }[];
   milestones?: { date: string; title: [string, string] }[];
   story?: [string, string];
@@ -141,6 +143,7 @@ function App() {
   const { pathname: raw, hash, key, search } = useLocation();
   const pathname = raw.replace(/\/$/, "") || "/";
   const planning = pathname === "/contact/planning";
+  const smooth = useRef<Lenis | null>(null);
   const isContact = planning || pathname === "/contact";
   const selected = isContact
     ? projects.find(
@@ -245,6 +248,7 @@ function App() {
       return;
     }
     const lenis = new Lenis({ anchors: true });
+    smooth.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (s: number) => lenis.raf(s * 1000);
     gsap.ticker.add(tick);
@@ -312,6 +316,7 @@ function App() {
       ctx.revert();
       gsap.ticker.remove(tick);
       lenis.destroy();
+      smooth.current = null;
     };
   }, [key]);
   const ambient = useRef<HTMLDivElement>(null);
@@ -893,191 +898,237 @@ function App() {
                 </section>
               </>
             ) : project ? (
-              <section className="detail">
-                <Link to="/#projects">
-                  <ArrowLeft />
-                  {t("Projects", "திட்டங்கள்")}
-                </Link>
-                <h2>{project.name}</h2>
-                {project.exterior && (
-                  <div className="study" key={project.slug}>
+              <>
+                {project.animation && (
+                  <Construction
+                    key={project.slug}
+                    directory={project.animation}
+                    name={project.name}
+                    fallback={project.images[0]}
+                    lang={lang}
+                    reduced={reduced}
+                    jump={(y) => {
+                      if (smooth.current)
+                        smooth.current.scrollTo(y, {
+                          immediate: true,
+                          force: true,
+                        });
+                      else window.scrollTo(0, y);
+                    }}
+                    chat={wa(
+                      t(
+                        "Hello, I would like to discuss a similar building.",
+                        "வணக்கம், இதேபோன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்.",
+                      ) +
+                        " " +
+                        project.name +
+                        " " +
+                        location.origin +
+                        pathname,
+                    )}
+                  />
+                )}
+                <section className="detail">
+                  <Link to="/#projects">
+                    <ArrowLeft />
+                    {t("Projects", "திட்டங்கள்")}
+                  </Link>
+                  <h2>{project.name}</h2>
+                  {project.exterior && (
+                    <div className="study" key={project.slug}>
+                      <button
+                        onClick={() => {
+                          Z(0);
+                          dialog.current?.showModal();
+                        }}
+                      >
+                        <img
+                          src={
+                            project.animation
+                              ? project.animation + "/completed.jpeg"
+                              : project.images[0]
+                          }
+                          alt={project.name}
+                          onError={(e) => {
+                            e.currentTarget.src = project.images[0];
+                          }}
+                        />
+                        <Maximize2 />
+                      </button>
+                      <div>
+                        <small>
+                          {t("Exterior details", "வெளிப்புற விவரங்கள்")}
+                        </small>
+                        <dl>
+                          {project.exterior.map((pair, i) => (
+                            <div key={i}>
+                              <dt>
+                                {
+                                  [
+                                    t("Façade", "முகப்பு"),
+                                    t("Colour palette", "வண்ணங்கள்"),
+                                    t("Street level", "தெருவிலிருந்து தோற்றம்"),
+                                  ][i]
+                                }
+                              </dt>
+                              <dd>{pair[lang]}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    </div>
+                  )}
+                  {project.example && !project.bhk && !project.floors && (
+                    <div className="spec">
+                      <small>
+                        {t(
+                          "Sample details · awaiting confirmation",
+                          "மாதிரி விவரங்கள் · இன்னும் உறுதி செய்யப்படவில்லை",
+                        )}
+                      </small>
+                      <strong className="facts">
+                        <Layers aria-hidden />
+                        {project.example.floors} {t("floors", "தளங்கள்")}
+                        <BedDouble aria-hidden />
+                        {project.example.bhk} BHK
+                      </strong>
+                    </div>
+                  )}
+                  <small>
+                    {project.sample && sample + " / "}
+                    {project.category[lang]}
+                  </small>
+                  <p>
+                    {[
+                      project.location,
+                      project.completionYear ?? project.year,
+                      project.buildingType,
+                      project.bhk,
+                      project.plotArea &&
+                        t("Plot ", "நிலம் ") + project.plotArea,
+                      project.builtUpArea &&
+                        t("Built-up ", "கட்டிடம் ") + project.builtUpArea,
+                      project.liftAvailable == null
+                        ? null
+                        : project.liftAvailable
+                          ? t("Lift", "மின்தூக்கி")
+                          : t("No lift", "மின்தூக்கி இல்லை"),
+                      project.plot,
+                      project.area,
+                      project.floors && project.floors + t(" floors", " தளங்கள்"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <p>{project.story?.[lang] || project.description}</p>
+                  {project.specifications?.map(
+                    ({ label, value }) =>
+                      value?.[lang] && (
+                        <div className="facts" key={label[0]}>
+                          <Ruler />
+                          {label[lang]} · {value[lang]}
+                        </div>
+                      ),
+                  )}
+
+                  <div className="flex gap-3 flex-wrap">
+                    <Link
+                      className="pill"
+                      to={"/contact?project=" + project.slug}
+                    >
+                      {t(
+                        "Enquire about this project",
+                        "இந்தத் திட்டம் பற்றி விசாரிக்க",
+                      )}
+                      <ArrowUpRight />
+                    </Link>
                     <button
-                      onClick={() => {
-                        Z(0);
-                        dialog.current?.showModal();
+                      className="pill glass"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(location.href);
+                          H(true);
+                        } catch {
+                          prompt("URL", location.href);
+                        }
                       }}
                     >
-                      <img src={project.images[0]} alt={project.name} />
-                      <Maximize2 />
+                      <Share2 />
+                      {shared ? t("Copied", "நகலெடுத்தது") : t("Share", "பகிர்")}
                     </button>
-                    <div>
-                      <small>{t("Exterior details", "வெளிப்புற விவரங்கள்")}</small>
-                      <dl>
-                        {project.exterior.map((pair, i) => (
-                          <div key={i}>
-                            <dt>
-                              {
-                                [
-                                  t("Façade", "முகப்பு"),
-                                  t("Colour palette", "வண்ணங்கள்"),
-                                  t("Street level", "தெருவிலிருந்து தோற்றம்"),
-                                ][i]
-                              }
-                            </dt>
-                            <dd>{pair[lang]}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                  </div>
+                  <details
+                    className="journey"
+                    open={!!project.milestones?.length}
+                  >
+                    <summary>
+                      <CalendarDays />
+                      {project.milestones?.length
+                        ? t("Project timeline", "திட்டக் காலவரிசை")
+                        : t(
+                            "Planning a similar building? Explore the typical stages",
+                            "இதேபோன்ற கட்டிடம் கட்ட வேண்டுமா? பொதுவான கட்டங்களைப் பாருங்கள்",
+                          )}
+                    </summary>
+                    <ol>
+                      {project.milestones?.length
+                        ? project.milestones.map((m) => (
+                            <li key={m.date + m.title[0]}>
+                              <small>{m.date}</small>
+                              {m.title[lang]}
+                            </li>
+                          ))
+                        : steps.map((stage, i) => (
+                            <li key={i}>
+                              <small>{num(i + 1)}</small>
+                              <b>{stage[lang]}</b>
+                              <div>{stage[lang + 2]}</div>
+                            </li>
+                          ))}
+                    </ol>
+                  </details>
+                  {projects.length > 1 && (
+                    <div className="switcher">
+                      {[-1, 1].map((dir) => {
+                        const other =
+                          projects[
+                            (projects.indexOf(project) +
+                              dir +
+                              projects.length) %
+                              projects.length
+                          ];
+                        return (
+                          <Link
+                            key={dir}
+                            viewTransition={!reduced}
+                            onClick={() =>
+                              (root.dataset.direction =
+                                dir > 0 ? "next" : "previous")
+                            }
+                            to={"/projects/" + other.slug}
+                          >
+                            {dir < 0 && <ArrowLeft />}
+                            <img
+                              loading="lazy"
+                              src={other.small || other.images[0]}
+                              alt=""
+                            />
+                            <span>
+                              <small>
+                                {dir < 0
+                                  ? t("Previous", "முந்தையது")
+                                  : t("Next", "அடுத்தது")}
+                              </small>
+                              {other.name}
+                            </span>
+                            {dir > 0 && <ArrowRight />}
+                          </Link>
+                        );
+                      })}
                     </div>
-                  </div>
-                )}
-                {project.example && !project.bhk && !project.floors && (
-                  <div className="spec">
-                    <small>
-                      {t(
-                        "Sample details · awaiting confirmation",
-                        "மாதிரி விவரங்கள் · இன்னும் உறுதி செய்யப்படவில்லை",
-                      )}
-                    </small>
-                    <strong className="facts">
-                      <Layers aria-hidden />
-                      {project.example.floors} {t("floors", "தளங்கள்")}
-                      <BedDouble aria-hidden />
-                      {project.example.bhk} BHK
-                    </strong>
-                  </div>
-                )}
-                <small>
-                  {project.sample && sample + " / "}
-                  {project.category[lang]}
-                </small>
-                <p>
-                  {[
-                    project.location,
-                    project.completionYear ?? project.year,
-                    project.buildingType,
-                    project.bhk,
-                    project.plotArea && t("Plot ", "நிலம் ") + project.plotArea,
-                    project.builtUpArea &&
-                      t("Built-up ", "கட்டிடம் ") + project.builtUpArea,
-                    project.liftAvailable == null
-                      ? null
-                      : project.liftAvailable
-                        ? t("Lift", "மின்தூக்கி")
-                        : t("No lift", "மின்தூக்கி இல்லை"),
-                    project.plot,
-                    project.area,
-                    project.floors && project.floors + t(" floors", " தளங்கள்"),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <p>{project.story?.[lang] || project.description}</p>
-                {project.specifications?.map(
-                  ({ label, value }) =>
-                    value?.[lang] && (
-                      <div className="facts" key={label[0]}>
-                        <Ruler />
-                        {label[lang]} · {value[lang]}
-                      </div>
-                    ),
-                )}
-
-                <div className="flex gap-3 flex-wrap">
-                  <Link
-                    className="pill"
-                    to={"/contact?project=" + project.slug}
-                  >
-                    {t(
-                      "Enquire about this project",
-                      "இந்தத் திட்டம் பற்றி விசாரிக்க",
-                    )}
-                    <ArrowUpRight />
-                  </Link>
-                  <button
-                    className="pill glass"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(location.href);
-                        H(true);
-                      } catch {
-                        prompt("URL", location.href);
-                      }
-                    }}
-                  >
-                    <Share2 />
-                    {shared ? t("Copied", "நகலெடுத்தது") : t("Share", "பகிர்")}
-                  </button>
-                </div>
-                <details
-                  className="journey"
-                  open={!!project.milestones?.length}
-                >
-                  <summary>
-                    <CalendarDays />
-                    {project.milestones?.length
-                      ? t("Project timeline", "திட்டக் காலவரிசை")
-                      : t(
-                          "Planning a similar building? Explore the typical stages",
-                          "இதேபோன்ற கட்டிடம் கட்ட வேண்டுமா? பொதுவான கட்டங்களைப் பாருங்கள்",
-                        )}
-                  </summary>
-                  <ol>
-                    {project.milestones?.length
-                      ? project.milestones.map((m) => (
-                          <li key={m.date + m.title[0]}>
-                            <small>{m.date}</small>
-                            {m.title[lang]}
-                          </li>
-                        ))
-                      : steps.map((stage, i) => (
-                          <li key={i}>
-                            <small>{num(i + 1)}</small>
-                            <b>{stage[lang]}</b>
-                            <div>{stage[lang + 2]}</div>
-                          </li>
-                        ))}
-                  </ol>
-                </details>
-                {projects.length > 1 && (
-                  <div className="switcher">
-                    {[-1, 1].map((dir) => {
-                      const other =
-                        projects[
-                          (projects.indexOf(project) + dir + projects.length) %
-                            projects.length
-                        ];
-                      return (
-                        <Link
-                          key={dir}
-                          viewTransition={!reduced}
-                          onClick={() =>
-                            (root.dataset.direction =
-                              dir > 0 ? "next" : "previous")
-                          }
-                          to={"/projects/" + other.slug}
-                        >
-                          {dir < 0 && <ArrowLeft />}
-                          <img
-                            loading="lazy"
-                            src={other.small || other.images[0]}
-                            alt=""
-                          />
-                          <span>
-                            <small>
-                              {dir < 0
-                                ? t("Previous", "முந்தையது")
-                                : t("Next", "அடுத்தது")}
-                            </small>
-                            {other.name}
-                          </span>
-                          {dir > 0 && <ArrowRight />}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
+                  )}
+                </section>
+              </>
             ) : (
               <section className="detail">
                 <h2>404</h2>
@@ -1092,6 +1143,15 @@ function App() {
                   <div key={p.slug}>
                     <h3>
                       {p.name} {p.sample && " / " + sample}
+                      {!project && p.animation && (
+                        <Link
+                          viewTransition={!reduced}
+                          to={"/projects/" + p.slug}
+                        >
+                          {t("View construction", "கட்டுமானம் பார்க்க")}
+                          <ArrowUpRight />
+                        </Link>
+                      )}
                     </h3>
                     <div className="grid md:grid-cols-2 gap-4">
                       {photos.map(

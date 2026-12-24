@@ -18,7 +18,8 @@
         "A black gate with gold detailing sits beneath the balcony.",
         "பால்கனிக்குக் கீழே தங்க நிற அலங்காரத்துடன் கருப்பு வாயில் உள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-01/animation"
   },
   {
     "slug": "project-02",
@@ -39,7 +40,8 @@
         "A low name wall meets the slatted double gate at the corner.",
         "மூலையில் உள்ள பெயர்ப் பலகைச் சுவரை ஒட்டி இரட்டைக் கதவு அமைந்துள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-02/animation"
   },
   {
     "slug": "project-03",
@@ -60,7 +62,8 @@
         "A dark grille spans the frontage below the sign.",
         "பெயர்ப் பலகைக்குக் கீழே முன்புறம் முழுவதும் கருப்பு கம்பி வாயில் உள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-03/animation"
   },
   {
     "slug": "project-04",
@@ -81,7 +84,8 @@
         "The gate repeats the horizontal lines of the balcony rails above.",
         "மேலே உள்ள பால்கனி கைப்பிடிகளைப் போலவே வாயிலிலும் கிடைமட்டப் பட்டைகள் உள்ளன."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-04/animation"
   },
   {
     "slug": "project-05",
@@ -102,7 +106,8 @@
         "The paved approach slopes up to a brown gate with a contrasting grey panel.",
         "சற்றே உயர்ந்து செல்லும் பாதை சாம்பல் நிறப் பலகையுள்ள பழுப்பு வாயிலை அடைகிறது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-05/animation"
   },
   {
     "slug": "project-06",
@@ -123,7 +128,8 @@
         "A black and gold gate echoes the arch above it.",
         "கருப்பு மற்றும் தங்க நிற வாயிலின் வளைவு மேலுள்ள வளைவை ஒத்துள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-06/animation"
   },
   {
     "slug": "project-07",
@@ -144,7 +150,8 @@
         "The upper façade projects over an open columned ground level.",
         "மேல்பகுதி கீழே உள்ள திறந்த தூண் பகுதிக்கு மேல் நீண்டுள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-07/animation"
   },
   {
     "slug": "project-08",
@@ -165,7 +172,8 @@
         "The curved gate is set between light pillars with terracotta caps.",
         "செம்மண் நிற மூடிகளுள்ள வெளிர் தூண்களுக்கு இடையே வளைந்த வாயில் அமைந்துள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-08/animation"
   },
   {
     "slug": "project-09",
@@ -186,6 +194,7 @@
         "The open lower level sits behind blue columns with white bases.",
         "வெள்ளை அடிப்பகுதி கொண்ட நீலத் தூண்களுக்குப் பின்னால் திறந்த பகுதி உள்ளது."
       ]
-    ]
+    ],
+    "animation": "/images/projects/project-09/animation"
   }
 ]

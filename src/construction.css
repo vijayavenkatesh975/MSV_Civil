@@ -1,0 +1,114 @@
+.build-story {
+  height: 560vh;
+  height: 560svh;
+}
+.build-story.still {
+  height: auto;
+}
+.build-pin {
+  height: 100vh;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  max-width: 1100px;
+  margin: auto;
+  padding: 100px 5vw 18px;
+}
+.build-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.build-head strong {
+  font-size: clamp(15px, 2vw, 22px);
+}
+.build-head button {
+  min-height: 38px;
+  flex-shrink: 0;
+}
+.build-art {
+  position: relative;
+  background:
+    linear-gradient(#ffffff09 1px, transparent 1px) 0 0/32px 32px,
+    linear-gradient(90deg, #ffffff09 1px, transparent 1px) 0 0/32px 32px,
+    #111822;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.build-art img,
+.build-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.build-story:not(.still) .build-art img {
+  opacity: 0;
+}
+.build-caption {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-height: 150px;
+}
+.build-track {
+  height: 3px;
+  background: #8885;
+}
+.build-track div {
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--spectrum);
+}
+.build-note {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.build-caption .pill {
+  justify-self: start;
+  min-height: 42px;
+}
+.build-story + .detail {
+  padding-top: 35px;
+}
+@media (max-width: 760px) {
+  .build-pin {
+    padding: 80px 5vw 10px;
+    gap: 8px;
+  }
+  .build-caption {
+    min-height: 175px;
+  }
+  .build-note {
+    font-size: 12px;
+  }
+  .build-head button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .build-pin {
+    grid-template-columns: 55% 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 76px 3vw 6px;
+  }
+  .build-pin > .build-head {
+    grid-column: 1/-1;
+  }
+  .build-caption {
+    align-self: center;
+    min-height: 0;
+  }
+  .build-note {
+    font-size: 11px;
+  }
+  .build-head strong {
+    font-size: 14px;
+  }
+}
