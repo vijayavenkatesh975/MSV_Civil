@@ -4,6 +4,7 @@ const domain = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL;
 if (domain) {
   const links = [
     "/",
+    "/contact",
     ...projects.map(
       (p, i) => "/projects/" + (p.id || p.slug || "project-" + (i + 1)),
     ),

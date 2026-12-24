@@ -14,7 +14,7 @@ Open the local URL printed by Vite. Press Ctrl+C to stop. Run the following befo
     npm run build
     npm test
 
-The build runs TypeScript, generates dist with Vite and writes project-specific HTML. The Playwright smoke test uses installed Microsoft Edge and port 4173. It intercepts the enquiry popup without contacting customers. It expects the initial nine-project fixture, empty specifications and the current phone number. Update check.mjs when those change. Screenshots are ignored by Git.
+The build runs TypeScript, generates dist with Vite and writes project-specific HTML. The Playwright smoke test uses installed Microsoft Edge and port 4173. It intercepts the enquiry popup without contacting customers. It expects the initial nine-project fixture, labelled example specifications and the current phone number. Update check.mjs when those change. Screenshots are ignored by Git.
 
 ## Where things live
 
@@ -32,6 +32,8 @@ The build runs TypeScript, generates dist with Vite and writes project-specific 
 3. Add a comma after the previous object in src/projects.json and append the following object before the closing bracket.
 
     {"slug":"project-10","images":["/images/projects/project-10/front.webp"]}
+
+Remove the example object when adding verified floors and bhk. Sample specifications are illustrative only. Phone and WhatsApp details are on /contact, with project context passed via the project query parameter. Stage illustrations are in src/Stage.tsx and animation rules in src/motion.css.
 
 The first nine folders correspond to Building 1 through Building 9. No files were grouped. Add further paths to images only when confirmed to show the same building. The first image is the cover. Optional small is the path to a 640 pixel wide cover and width is the original cover width in pixels. If replacing a cover update both or omit both. Keep at least one project and one photo per entry.
 

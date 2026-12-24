@@ -9,7 +9,11 @@
   "philosophy": "",
   "phone": "+919380614590",
   "whatsapp": "919380614590",
-  "services": [],
+  "services": [
+    ["AutoCAD floor plans", "AutoCAD வரைபடம்"],
+    ["Building construction", "கட்டுமானம்"],
+    ["Site supervision", "தள மேற்பார்வை"]
+  ],
   "examples": [
     ["Residential construction", "வீடு கட்டுதல்"],
     ["Commercial construction", "வணிகக் கட்டுமானம்"],

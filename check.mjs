@@ -75,6 +75,19 @@ try {
   );
   await p.reload();
   assert.equal(await p.locator("html").getAttribute("lang"), "ta");
+  assert.equal(
+    await p.locator('a[href^="tel:"],a[href*="wa.me"],#contact').count(),
+    0,
+  );
+  const actions = new Set();
+  for (let i = 0; i < 7; i++) {
+    await p.locator("#process .row").nth(i).click();
+    actions.add(
+      await p.locator(".blueprint path").last().getAttribute("class"),
+    );
+  }
+  assert.equal(actions.size, 7);
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.getByText("EN", { exact: true }).click();
   await p.goto("http://127.0.0.1:4173/");
@@ -91,13 +104,20 @@ try {
     await p.goto(url);
     await p.waitForSelector(".detail");
     assert.equal(await p.locator(".detail p:visible").count(), 0);
+    assert.equal(await p.locator(".spec").count(), 1);
+    assert.equal(
+      await p.locator('a[href^="tel:"],a[href*="wa.me"]').count(),
+      0,
+    );
+    await p.click(".detail a.pill");
+    await p.waitForSelector("#contact");
     const chat = new URL(
-      await p.locator(".detail a.pill").getAttribute("href"),
+      await p.locator("#contact .channels a").last().getAttribute("href"),
     );
     assert.equal(chat.pathname, "/919380614590");
     assert(chat.searchParams.get("text").includes(url));
     assert.equal(
-      await p.locator("footer a").first().getAttribute("href"),
+      await p.locator("#contact .channels a").first().getAttribute("href"),
       "tel:+919380614590",
     );
     await p.evaluate(

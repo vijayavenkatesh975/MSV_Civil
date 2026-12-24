@@ -3,54 +3,90 @@
     "slug": "project-01",
     "images": ["/images/projects/project-01/front.webp"],
     "width": 1254,
-    "small": "/images/projects/project-01/small.webp"
+    "small": "/images/projects/project-01/small.webp",
+    "example": {
+      "floors": 2,
+      "bhk": 3
+    }
   },
   {
     "slug": "project-02",
     "images": ["/images/projects/project-02/front.webp"],
     "width": 1254,
-    "small": "/images/projects/project-02/small.webp"
+    "small": "/images/projects/project-02/small.webp",
+    "example": {
+      "floors": 3,
+      "bhk": 2
+    }
   },
   {
     "slug": "project-03",
     "images": ["/images/projects/project-03/front.webp"],
     "width": 1274,
-    "small": "/images/projects/project-03/small.webp"
+    "small": "/images/projects/project-03/small.webp",
+    "example": {
+      "floors": 3,
+      "bhk": 3
+    }
   },
   {
     "slug": "project-04",
     "images": ["/images/projects/project-04/front.webp"],
     "width": 1254,
-    "small": "/images/projects/project-04/small.webp"
+    "small": "/images/projects/project-04/small.webp",
+    "example": {
+      "floors": 3,
+      "bhk": 3
+    }
   },
   {
     "slug": "project-05",
     "images": ["/images/projects/project-05/front.webp"],
     "width": 1128,
-    "small": "/images/projects/project-05/small.webp"
+    "small": "/images/projects/project-05/small.webp",
+    "example": {
+      "floors": 2,
+      "bhk": 2
+    }
   },
   {
     "slug": "project-06",
     "images": ["/images/projects/project-06/front.webp"],
     "width": 1324,
-    "small": "/images/projects/project-06/small.webp"
+    "small": "/images/projects/project-06/small.webp",
+    "example": {
+      "floors": 2,
+      "bhk": 4
+    }
   },
   {
     "slug": "project-07",
     "images": ["/images/projects/project-07/front.webp"],
     "width": 1012,
-    "small": "/images/projects/project-07/small.webp"
+    "small": "/images/projects/project-07/small.webp",
+    "example": {
+      "floors": 4,
+      "bhk": 2
+    }
   },
   {
     "slug": "project-08",
     "images": ["/images/projects/project-08/front.webp"],
     "width": 1254,
-    "small": "/images/projects/project-08/small.webp"
+    "small": "/images/projects/project-08/small.webp",
+    "example": {
+      "floors": 2,
+      "bhk": 3
+    }
   },
   {
     "slug": "project-09",
     "images": ["/images/projects/project-09/front.webp"],
     "width": 848,
-    "small": "/images/projects/project-09/small.webp"
+    "small": "/images/projects/project-09/small.webp",
+    "example": {
+      "floors": 2,
+      "bhk": 2
+    }
   }
 ]

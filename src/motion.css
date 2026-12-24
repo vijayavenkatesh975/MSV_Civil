@@ -1,0 +1,219 @@
+#contact {
+  min-height: 100svh;
+  padding-top: 135px;
+}
+#process article {
+  margin: 0;
+  gap: 16px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 74%
+    ),
+    var(--panel);
+}
+#process .row {
+  color: var(--fg);
+  border-color: #8885;
+  transition:
+    color 0.3s,
+    padding 0.35s;
+}
+#process .row[aria-pressed="true"] {
+  color: var(--accent);
+  padding-left: 12px;
+  border-color: currentColor;
+}
+#process .row[aria-pressed="true"] svg {
+  rotate: 45deg;
+}
+#process .row svg {
+  transition: rotate 0.45s;
+}
+.blueprint {
+  width: 100%;
+  height: clamp(150px, 16vw, 250px);
+  background:
+    linear-gradient(#8881 1px, transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg, #8881 1px, transparent 1px) 0 0/24px 24px;
+}
+.blueprint path + path {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 2.4;
+}
+.spec {
+  border-left: 3px solid var(--accent);
+  padding: 15px 20px;
+  margin-bottom: 25px;
+  background: var(--panel);
+}
+.spec small {
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+#services p,
+#about p {
+  max-width: 68ch;
+  font-size: clamp(17px, 1.5vw, 23px);
+}
+#services article {
+  border-top: 2px solid var(--accent);
+}
+#services article:nth-child(2),
+#process:has(.row:nth-child(3n + 2)[aria-pressed="true"]) {
+  --accent: hsl(354 89% 76%);
+}
+#services article:nth-child(3),
+#process:has(.row:nth-child(3n)[aria-pressed="true"]) {
+  --accent: hsl(151 78% 70%);
+}
+#process:has(.row:nth-child(3n + 1)[aria-pressed="true"]) {
+  --accent: #8bbcff;
+}
+[data-theme="light"] #process,
+[data-theme="light"] #services article {
+  --accent: #1546ac;
+}
+[data-theme="light"] #process:has(.row:nth-child(3n + 2)[aria-pressed="true"]) {
+  --accent: #ac2142;
+}
+[data-theme="light"] #process:has(.row:nth-child(3n)[aria-pressed="true"]) {
+  --accent: #006346;
+}
+@media (max-width: 767px) {
+  #process .grid {
+    gap: 16px;
+  }
+  #process .grid > div {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  #process .row {
+    white-space: nowrap;
+    width: auto;
+    padding: 12px 16px;
+    scroll-snap-align: start;
+    font-size: 15px;
+  }
+  #process article {
+    padding: 18px;
+    font-size: 16px;
+    min-height: 340px;
+  }
+  #process h3 {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blueprint path:first-child {
+    animation: rise 0.5s;
+  }
+  .speak {
+    animation: bubble 0.65s both;
+  }
+  .pin {
+    animation: dropPin 0.85s both;
+  }
+  .blueprint .draft,
+  .blueprint .check {
+    stroke-dasharray: 1;
+    animation: ink 1.4s both;
+  }
+  .blueprint .check {
+    animation-timing-function: steps(30);
+  }
+  .blueprint .grow {
+    transform-origin: bottom;
+    animation: bars 0.9s both;
+  }
+  .build {
+    animation: stack 1s both;
+  }
+  .unlock {
+    animation: turnKey 0.85s both;
+  }
+  #process article div,
+  .spec {
+    animation: rise 0.5s backwards;
+  }
+  #contact label,
+  #services article {
+    animation: rise 0.6s backwards;
+  }
+  #contact label:nth-child(even),
+  #services article:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  #contact label:nth-child(n + 4),
+  #services article:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .detail h2 {
+    animation: unveil 0.65s;
+  }
+  nav a:hover {
+    transform: translateY(-3px);
+  }
+  nav a {
+    transition:
+      transform 0.3s,
+      color 0.3s;
+  }
+}
+@keyframes bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+}
+@keyframes dropPin {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bars {
+  from {
+    transform: scaleY(0.01);
+  }
+}
+@keyframes stack {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  45% {
+    clip-path: inset(50% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes turnKey {
+  from {
+    transform: translateX(50px) rotate(-45deg);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}

@@ -1,0 +1,55 @@
+const sketches = [
+  [
+    "M37 21H192V88H105L73 111V88H37Z M58 44H163M58 63H126",
+    "M155 75H262V125H234V140L209 125H155Z M179 100H236",
+    "speak",
+  ],
+  [
+    "M28 115L112 54L270 73L203 137Z M28 115V79M112 54V18M270 73V37M203 137V101 M28 79L112 18L270 37L203 101Z",
+    "M140 89L121 60A23 23 0 1 1 159 60Z M132 47a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    "pin",
+  ],
+  [
+    "M56 24H244V132H56Z M40 24V132M35 24H45M35 132H45 M56 12H244M56 7V17M244 7V17",
+    "M125 24V64H56M125 89V132M125 64h25a25 25 0 0 1 -25 25M190 24V81H244M190 106V132M190 81h25a25 25 0 0 1 -25 25 M68 34h45v20H68Z M204 39h26v30H204Z",
+    "draft",
+  ],
+  [
+    "M51 13H249V141H51Z M72 36H151 M72 52H119 M72 121H228",
+    "M89 121V95H112V121Z M137 121V70H160V121Z M185 121V42H208V121Z",
+    "grow",
+  ],
+  [
+    "M20 139H280 M63 139V14H75V139M25 32L69 14L235 32H25V41H235V32 M214 41V61L190 77H238L214 61 M190 77v9h48v-9",
+    "M108 139V97H252V139M102 97H258M143 139V97M180 139V97M217 139V97 M108 97V56H172V97M102 56H178M143 56V97",
+    "build",
+  ],
+  [
+    "M73 23H222V139H73Z M119 11H176V34H119Z M123 56H198M123 85H198M123 114H198",
+    "M88 55l7 7l15 -17 M88 84l7 7l15 -17M88 113l7 7l15 -17",
+    "check",
+  ],
+  [
+    "M34 73L105 14L176 73M49 61V134H162V61M85 134V83H124V134M113 110h4",
+    "M217 110a25 25 0 1 1 0 -22H274V105H263V116H250V105H217Z M184 99a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    "unlock",
+  ],
+];
+export default function Stage({ index }: { index: number }) {
+  const [base, detail, action] = sketches[index];
+  return (
+    <svg
+      className="blueprint"
+      viewBox="0 0 300 155"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      <path d={base} />
+      <path className={action} d={detail} pathLength="1" />
+    </svg>
+  );
+}

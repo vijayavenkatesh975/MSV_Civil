@@ -1,3 +1,5 @@
+import Stage from "./Stage";
+
 const Enquiry = React.lazy(() => import("./Enquiry"));
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -36,6 +38,7 @@ import "swiper/css/navigation";
 import "@fontsource-variable/manrope";
 import "lenis/dist/lenis.css";
 import "./style.css";
+import "./motion.css";
 import c from "./company.json";
 import data from "./projects.json";
 import { motion } from "motion/react";
@@ -46,6 +49,7 @@ gsap.registerPlugin(ScrollTrigger);
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Entry = {
+  example?: { floors: number; bhk: number };
   images: string[];
   id?: string;
   title?: string;
@@ -125,8 +129,14 @@ const steps = [
 ];
 const num = (n: number) => String(n).padStart(2, "0");
 function App() {
-  const { pathname: raw, hash, key } = useLocation();
+  const { pathname: raw, hash, key, search } = useLocation();
   const pathname = raw.replace(/\/$/, "") || "/";
+  const isContact = pathname === "/contact";
+  const selected = isContact
+    ? projects.find(
+        (p) => p.slug === new URLSearchParams(search).get("project"),
+      )
+    : undefined;
   const project = projects.find((p) => pathname === "/projects/" + p.slug);
   const [lang, L] = useState(() => {
       try {
@@ -156,7 +166,8 @@ function App() {
   );
   const sample = t("Sample", "மாதிரி");
   const nav = ["Home", "Projects", "Services", "About", "Contact"];
-  const link = (id: string) => "/#" + id.toLowerCase();
+  const link = (id: string) =>
+    id === "Contact" ? "/contact" : "/#" + id.toLowerCase();
   const wa = (message: string) =>
     "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent(message);
   const inquiry =
@@ -164,17 +175,18 @@ function App() {
       "Hello MSV Construction, I would like to discuss a construction project. When would be a good time to speak by phone?",
       "வணக்கம் MSV Construction, கட்டுமானப் பணி பற்றிப் பேச விரும்புகிறேன். எப்போது தொலைபேசியில் பேசலாம்?",
     ) +
-    (project
+    (selected
       ? "\n" +
         t(
           "I liked this project and would like to discuss a similar build",
           "இதே போன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்",
         ) +
         " – " +
-        project.name +
+        selected.name +
         "\n" +
         location.origin +
-        pathname
+        "/projects/" +
+        selected.slug
       : "");
   useEffect(() => {
     root.lang = lang ? "ta" : "en";
@@ -189,10 +201,28 @@ function App() {
     H(false);
     Z(-1);
     document.title =
-      (project?.name || t("Civil Engineering", "கட்டிடப் பொறியியல்")) +
+      (isContact
+        ? t("Contact", "தொடர்பு")
+        : project?.name || t("Civil Engineering", "கட்டிடப் பொறியியல்")) +
       " | " +
       c.brand;
     const target = document.getElementById(hash.slice(1));
+    if (target && !reduced) {
+      const el = target.querySelector("h2,.intro");
+      const frames: Record<string, Keyframe> = {
+        home: { transform: "scale(.92)" },
+        projects: { transform: "translateX(-6%)" },
+        services: { clipPath: "inset(0 100% 0 0)" },
+        about: { transform: "perspective(700px) rotateX(-45deg)" },
+      };
+      el?.animate(
+        [
+          { opacity: 0, ...frames[target.id] },
+          { opacity: 1, transform: "none", clipPath: "inset(0)" },
+        ],
+        { duration: 750, easing: "ease-out" },
+      );
+    }
     if (!target) window.scrollTo(0, 0);
     if (reduced) {
       target?.scrollIntoView();
@@ -251,7 +281,10 @@ function App() {
   }, [key]);
   useEffect(() => {
     const scroll = () => {
-      root.style.setProperty("--hue", String(202 + scrollY * 0.09));
+      root.style.setProperty(
+        "--hue",
+        String([215, 355, 148][Math.floor(scrollY / 700) % 3]),
+      );
       root.classList.toggle("down", scrollY > 45);
     };
     scroll();
@@ -314,7 +347,8 @@ function App() {
             <Link
               key={n}
               className={
-                pathname === "/" && (hash || "#home") === link(n).slice(1)
+                (isContact && n === "Contact") ||
+                (pathname === "/" && (hash || "#home") === link(n).slice(1))
                   ? "active"
                   : ""
               }
@@ -336,7 +370,7 @@ function App() {
           >
             {light ? <Moon /> : <Sun />}
           </button>
-          <Link className="pill quote" to="/#contact">
+          <Link className="pill quote" to="/contact">
             {t("Get in touch", "தொடர்பு கொள்ள")}
             <ArrowUpRight />
           </Link>
@@ -351,427 +385,458 @@ function App() {
         </div>
       </header>
       <main key={pathname}>
-        {pathname === "/" ? (
+        {!isContact && (
           <>
-            <div
-              className="hero"
-              id="home"
-              onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-              onTouchEnd={(e) => {
-                const d = touch.current - e.changedTouches[0].clientX;
-                if (Math.abs(d) > 65) go(Math.sign(d));
-              }}
-            >
-              <div className="scene">
-                <img
-                  key={hero.slug}
-                  fetchPriority="high"
-                  srcSet={responsive(hero, hero.images[0])}
-                  sizes="(max-width:800px) 100vw, 46vw"
-                  src={hero.images[0]}
-                  alt={hero.name}
-                />
-              </div>
-              <div className="intro">
-                <small>
-                  <i />
-                  {t("Independent civil engineer", "சுயாதீன கட்டிடப் பொறியாளர்")}
-                </small>
-                <h1>
-                  {t("Built with precision.", "துல்லியமான")}
-                  <br />
-                  <em>{t("Designed to last.", "கட்டுமானம்.")}</em>
-                </h1>
-                <p>
-                  {t(
-                    "From the first sketch to the final handover, build your home with a civil engineer by your side.",
-                    "முதல் வரைபடம் முதல் இறுதி ஒப்படைப்பு வரை உங்களுடன் ஒரு கட்டிடப் பொறியாளர்.",
-                  )}
-                </p>
-                <div className="flex gap-3 flex-wrap">
-                  <Link className="pill" to="/#projects">
-                    {t("Explore our projects", "திட்டங்கள்")}
-                    <ArrowUpRight />
-                  </Link>
-                  <a className="pill glass" href={"tel:" + c.phone}>
-                    <Phone />
-                    {t("Talk to our engineer", "பேசலாம்")}{" "}
-                  </a>
-                </div>
-              </div>
-              <div className="rail">
-                <div className="flex items-center gap-3">
-                  <button
-                    className="round"
-                    aria-label="Previous"
-                    onClick={() => go(-1)}
-                  >
-                    <ArrowLeft />
-                  </button>
-                  <button
-                    className="round"
-                    aria-label="Next"
-                    onClick={() => go(1)}
-                  >
-                    <ArrowRight />
-                  </button>
-                  {num(index + 1)}
-                  <span className="track">
-                    <b
-                      style={{
-                        width: ((index + 1) * 100) / projects.length + "%",
-                      }}
+            {pathname === "/" ? (
+              <>
+                <div
+                  className="hero"
+                  id="home"
+                  onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+                  onTouchEnd={(e) => {
+                    const d = touch.current - e.changedTouches[0].clientX;
+                    if (Math.abs(d) > 65) go(Math.sign(d));
+                  }}
+                >
+                  <div className="scene">
+                    <img
+                      key={hero.slug}
+                      fetchPriority="high"
+                      srcSet={responsive(hero, hero.images[0])}
+                      sizes="(max-width:800px) 100vw, 46vw"
+                      src={hero.images[0]}
+                      alt={hero.name}
                     />
-                  </span>
-                  {num(projects.length)}
-                </div>
-                <a className="scroll" href="#projects">
-                  <ArrowDown />
-                  {t("Scroll to explore", "கீழே செல்ல")}
-                </a>
-                <Link to={"/projects/" + hero.slug}>
-                  <div>
-                    {hero.sample && (
-                      <small>
-                        {sample} · {hero.category[lang]}
-                      </small>
-                    )}
-                    <strong>{hero.name}</strong>
                   </div>
-                  <ArrowUpRight />
-                </Link>
-              </div>
-            </div>
-            <section id="projects">
-              <small>01 / {t("Portfolio", "தொகுப்பு")}</small>
-              <h2>{t("Selected projects", "தேர்ந்த திட்டங்கள்")}</h2>
-              {projects.some((p) => p.category[0]) && (
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {[
-                    "",
-                    ...new Set(
-                      projects.map((p) => p.category[0]).filter(Boolean),
-                    ),
-                  ].map((f) => (
-                    <button
-                      key={f}
-                      className={"pill " + (filter === f ? "" : "glass")}
-                      onClick={() => F(f)}
-                    >
-                      {projects.find((p) => p.category[0] === f)?.category[
-                        lang
-                      ] || t("All", "அனைத்தும்")}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <Swiper
-                speed={reduced ? 0 : 500}
-                key={filter}
-                modules={[Mousewheel, Navigation]}
-                navigation
-                mousewheel={{ forceToAxis: true }}
-                grabCursor
-                spaceBetween={24}
-                slidesPerView={1.12}
-                breakpoints={{ 850: { slidesPerView: 2.22 } }}
-              >
-                {projects
-                  .filter((p) => !filter || p.category[0] === filter)
-                  .map((p) => (
-                    <SwiperSlide key={p.slug}>
-                      <Link
-                        viewTransition={!reduced}
-                        to={"/projects/" + p.slug}
-                      >
-                        <figure style={{ viewTransitionName: p.slug }}>
-                          {" "}
-                          <img
-                            loading="lazy"
-                            srcSet={responsive(p, p.images[0])}
-                            sizes="(max-width:800px) 95vw, 40vw"
-                            src={p.images[0]}
-                            alt={p.name}
-                          />
-                        </figure>
-                        <h3>
-                          {p.name}
-                          <ArrowUpRight />
-                        </h3>
-                        <small>
-                          {p.sample && sample + " / "}
-                          {p.category[lang]}
-                        </small>
+                  <div className="intro">
+                    <small>
+                      <i />
+                      {t(
+                        "Independent civil engineer",
+                        "சுயாதீன கட்டிடப் பொறியாளர்",
+                      )}
+                    </small>
+                    <h1>
+                      {t("Built with precision.", "துல்லியமான")}
+                      <br />
+                      <em>{t("Designed to last.", "கட்டுமானம்.")}</em>
+                    </h1>
+                    <p>
+                      {t(
+                        "From the first sketch to the final handover, build your home with a civil engineer by your side.",
+                        "முதல் வரைபடம் முதல் இறுதி ஒப்படைப்பு வரை உங்களுடன் ஒரு கட்டிடப் பொறியாளர்.",
+                      )}
+                    </p>
+                    <div className="flex gap-3 flex-wrap">
+                      <Link className="pill" to="/#projects">
+                        {t("Explore our projects", "திட்டங்கள்")}
+                        <ArrowUpRight />
                       </Link>
-                    </SwiperSlide>
-                  ))}
-              </Swiper>
-            </section>
-            <section className="wash" id="services">
-              <small>02 / {t("Services", "சேவைகள்")}</small>
-              <h2>{t("Engineering services", "பொறியியல் சேவைகள்")}</h2>
-              {!c.services.length && (
-                <p>
-                  {t(
-                    "What are you planning to build? Talk directly with the engineer about your site, timeline and the work you need.",
-                    "உங்கள் நிலம், கால அவகாசம் மற்றும் கட்டுமானத் தேவைகள் பற்றிப் பொறியாளருடன் பேசுங்கள்.",
-                  )}
-                </p>
-              )}
-              <div className="channels flex gap-4 flex-wrap">{contact}</div>
-              <div className="grid md:grid-cols-3 gap-4 reveal">
-                {(c.services as string[][]).map((s, i) => {
-                  const Icon = [
-                    House,
-                    Building2,
-                    DraftingCompass,
-                    HardHat,
-                    Hammer,
-                    Calculator,
-                  ][i % 6];
-                  return (
-                    <motion.article
-                      key={i}
-                      whileHover={reduced ? {} : { y: -5, rotateX: 3 }}
-                    >
-                      <Icon />
-                      {s[lang]}
-                    </motion.article>
-                  );
-                })}
-              </div>
-            </section>
-            <section>
-              <small>03 / {t("Typical process", "பொதுவான நடைமுறை")}</small>
-              <h2>{t("From plan to keys", "திட்டம் முதல் ஒப்படைப்பு வரை")}</h2>
-              <div className="grid md:grid-cols-2 gap-10">
-                <div>
-                  {steps.map((s, i) => (
-                    <button
-                      key={i}
-                      className="row"
-                      aria-pressed={step === i}
-                      onClick={() => S(i)}
-                    >
-                      {num(i + 1)}　{s[lang]}
+                      <Link className="pill glass" to="/contact">
+                        <Phone />
+                        {t("Talk to our engineer", "பேசலாம்")}{" "}
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="rail">
+                    <div className="flex items-center gap-3">
+                      <button
+                        className="round"
+                        aria-label="Previous"
+                        onClick={() => go(-1)}
+                      >
+                        <ArrowLeft />
+                      </button>
+                      <button
+                        className="round"
+                        aria-label="Next"
+                        onClick={() => go(1)}
+                      >
+                        <ArrowRight />
+                      </button>
+                      {num(index + 1)}
+                      <span className="track">
+                        <b
+                          style={{
+                            width: ((index + 1) * 100) / projects.length + "%",
+                          }}
+                        />
+                      </span>
+                      {num(projects.length)}
+                    </div>
+                    <a className="scroll" href="#projects">
+                      <ArrowDown />
+                      {t("Scroll to explore", "கீழே செல்ல")}
+                    </a>
+                    <Link to={"/projects/" + hero.slug}>
+                      <div>
+                        {hero.sample && (
+                          <small>
+                            {sample} · {hero.category[lang]}
+                          </small>
+                        )}
+                        <strong>{hero.name}</strong>
+                      </div>
                       <ArrowUpRight />
-                    </button>
-                  ))}
+                    </Link>
+                  </div>
                 </div>
-                <article key={step}>
-                  <svg
-                    viewBox="0 0 300 155"
-                    fill="none"
-                    stroke="currentColor"
-                    className="drawing"
+                <section id="projects">
+                  <small>01 / {t("Portfolio", "தொகுப்பு")}</small>
+                  <h2>{t("Selected projects", "தேர்ந்த திட்டங்கள்")}</h2>
+                  {projects.some((p) => p.category[0]) && (
+                    <div className="flex flex-wrap gap-2 mb-8">
+                      {[
+                        "",
+                        ...new Set(
+                          projects.map((p) => p.category[0]).filter(Boolean),
+                        ),
+                      ].map((f) => (
+                        <button
+                          key={f}
+                          className={"pill " + (filter === f ? "" : "glass")}
+                          onClick={() => F(f)}
+                        >
+                          {projects.find((p) => p.category[0] === f)?.category[
+                            lang
+                          ] || t("All", "அனைத்தும்")}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <Swiper
+                    speed={reduced ? 0 : 500}
+                    key={filter}
+                    modules={[Mousewheel, Navigation]}
+                    navigation
+                    mousewheel={{ forceToAxis: true }}
+                    grabCursor
+                    spaceBetween={24}
+                    slidesPerView={1.12}
+                    breakpoints={{ 850: { slidesPerView: 2.22 } }}
                   >
-                    <path d="M10 135H290 M42 145V65L122 12L202 65V135M42 65H202L265 65V145M122 12H200L272 70M75 135V83H112V135 M135 85H178V114H135Z M215 85H249V114H215Z M12 65H290M122 0V152" />
-                  </svg>
-                  <h3>{steps[step][lang]}</h3>
-                  {steps[step][lang + 2]}
-                </article>
-              </div>
-            </section>
-            <section id="about" className="wash">
-              <small>04 / {t("About", "அறிமுகம்")}</small>
-              <h2>
-                {c.name ||
-                  t("Independent civil engineer", "சுயாதீன கட்டிடப் பொறியாளர்")}
-              </h2>
-              {c.photo && <img width="320" src={c.photo} alt={c.name} />}
-              {[c.qualifications, c.background, c.expertise, c.philosophy].map(
-                (v) => v && <p key={v}>{v}</p>,
-              )}
-              {c.experience > 0 && (
-                <h3 style={{ display: "block" }}>
-                  <span className="counter">{c.experience}</span>+{" "}
-                  {t("years of experience", "ஆண்டுகள் அனுபவம்")}
-                </h3>
-              )}
-              <p>
-                {t(
-                  "Have an idea or a photo you like? Call or send it on WhatsApp. You can discuss sizes and layout later.",
-                  "உங்களுக்குப் பிடித்த படத்தை WhatsApp மூலம் அனுப்புங்கள் அல்லது அழைக்கவும். அளவுகள் மற்றும் அறை அமைப்பு பற்றி பிறகு பேசலாம்.",
-                )}
-              </p>
-              <div className="channels flex gap-4 flex-wrap">{contact}</div>
-            </section>
-          </>
-        ) : project ? (
-          <section className="detail">
-            <Link to="/#projects">
-              <ArrowLeft />
-              {t("Projects", "திட்டங்கள்")}
-            </Link>
-            <h2>{project.name}</h2>
-            <small>
-              {project.sample && sample + " / "}
-              {project.category[lang]}
-            </small>
-            <p>
-              {[
-                project.location,
-                project.completionYear ?? project.year,
-                project.buildingType,
-                project.bhk,
-                project.plotArea && t("Plot ", "நிலம் ") + project.plotArea,
-                project.builtUpArea &&
-                  t("Built-up ", "கட்டிடம் ") + project.builtUpArea,
-                project.liftAvailable == null
-                  ? null
-                  : project.liftAvailable
-                    ? t("Lift", "மின்தூக்கி")
-                    : t("No lift", "மின்தூக்கி இல்லை"),
-                project.plot,
-                project.area,
-                project.floors && project.floors + t(" floors", " தளங்கள்"),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <p>{project.description}</p>
-            <div className="flex gap-3 flex-wrap">
-              <a
-                className="pill"
-                href={wa(inquiry)}
-                target="_blank"
-                rel="noopener"
-              >
-                {t("Enquire about this project", "விசாரிக்க")}
-                <ArrowUpRight />
-              </a>
-              <button
-                className="pill glass"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(location.href);
-                    H(true);
-                  } catch {
-                    prompt("URL", location.href);
-                  }
-                }}
-              >
-                <Share2 />
-                {shared ? t("Copied", "நகலெடுத்தது") : t("Share", "பகிர்")}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <section className="detail">
-            <h2>404</h2>
-            <Link to="/">← {c.brand}</Link>
-          </section>
-        )}
-        {(project || pathname === "/") && (
-          <section id="gallery">
-            <h2>{t("Photo gallery", "புகைப்படங்கள்")}</h2>
-            {gallery.map((p) => (
-              <div key={p.slug}>
-                <h3>
-                  {p.name} {p.sample && " / " + sample}
-                </h3>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {photos.map(
-                    ({ src, p: item }, i) =>
-                      item === p && (
+                    {projects
+                      .filter((p) => !filter || p.category[0] === filter)
+                      .map((p) => (
+                        <SwiperSlide key={p.slug}>
+                          <Link
+                            viewTransition={!reduced}
+                            to={"/projects/" + p.slug}
+                          >
+                            <figure style={{ viewTransitionName: p.slug }}>
+                              {" "}
+                              <img
+                                loading="lazy"
+                                srcSet={responsive(p, p.images[0])}
+                                sizes="(max-width:800px) 95vw, 40vw"
+                                src={p.images[0]}
+                                alt={p.name}
+                              />
+                            </figure>
+                            <h3>
+                              {p.name}
+                              <ArrowUpRight />
+                            </h3>
+                            <small>
+                              {p.sample && sample + " / "}
+                              {p.category[lang]}
+                            </small>
+                          </Link>
+                        </SwiperSlide>
+                      ))}
+                  </Swiper>
+                </section>
+                <section className="wash" id="services">
+                  <small>02 / {t("Services", "சேவைகள்")}</small>
+                  <h2>{t("Engineering services", "பொறியியல் சேவைகள்")}</h2>
+                  <p>
+                    {t(
+                      "With " +
+                        c.experience +
+                        "+ years in civil engineering, our engineer takes a building from site measurements and AutoCAD floor plans through construction and finishing. Room layouts, material choices and on-site work are reviewed together so the finished spaces fit your daily routine.",
+                      "கட்டிடப் பொறியியலில் " +
+                        c.experience +
+                        " ஆண்டுகளுக்கும் மேலான அனுபவத்துடன், எங்கள் பொறியாளர் நில அளவீடு, AutoCAD வரைபடம், கட்டுமானம் முதல் இறுதிக்கட்டப் பணிகள் வரை கவனிக்கிறார். உங்கள் அன்றாடத் தேவைகளுக்கு ஏற்ப அறை அமைப்பும் பொருட்களும் தேர்வு செய்யப்படுகின்றன.",
+                    )}
+                  </p>
+                  <div className="grid md:grid-cols-3 gap-4 reveal">
+                    {(c.services as string[][]).map((s, i) => {
+                      const Icon = [
+                        House,
+                        Building2,
+                        DraftingCompass,
+                        HardHat,
+                        Hammer,
+                        Calculator,
+                      ][i % 6];
+                      return (
+                        <motion.article
+                          key={i}
+                          whileHover={reduced ? {} : { y: -5, rotateX: 3 }}
+                        >
+                          <Icon />
+                          {s[lang]}
+                        </motion.article>
+                      );
+                    })}
+                  </div>
+                </section>
+                <section id="process">
+                  <small>03 / {t("Typical process", "பொதுவான நடைமுறை")}</small>
+                  <h2>{t("From plan to keys", "திட்டம் முதல் ஒப்படைப்பு வரை")}</h2>
+                  <div className="grid md:grid-cols-2 gap-10">
+                    <div>
+                      {steps.map((s, i) => (
                         <button
                           key={i}
-                          onClick={() => {
-                            Z(i);
-                            dialog.current?.showModal();
-                          }}
+                          className="row"
+                          aria-pressed={step === i}
+                          onClick={() => S(i)}
                         >
-                          <figure
-                            style={{
-                              viewTransitionName:
-                                project && src === p.images[0]
-                                  ? p.slug
-                                  : undefined,
-                            }}
-                          >
-                            {" "}
-                            <img
-                              loading="lazy"
-                              srcSet={responsive(p, src)}
-                              sizes="(max-width:800px) 95vw, 45vw"
-                              src={src}
-                              alt={p.name + " " + (i + 1)}
-                            />
-                            <Maximize2 />
-                          </figure>
+                          {num(i + 1)}　{s[lang]}
+                          <ArrowUpRight />
                         </button>
-                      ),
-                  )}
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-        <dialog
-          aria-label={t("Project photographs", "கட்டிடப் படங்கள்")}
-          ref={dialog}
-          data-lenis-prevent
-          onClose={() => Z(-1)}
-        >
-          <button aria-label="Close" onClick={() => dialog.current?.close()}>
-            <X />
-          </button>
-          {zoom >= 0 && (
-            <Swiper
-              speed={reduced ? 0 : 500}
-              modules={[Keyboard, Navigation, Zoom]}
-              keyboard
-              navigation
-              zoom
-              initialSlide={zoom}
-            >
-              {photos.map(({ src, p }, i) => (
-                <SwiperSlide key={i}>
-                  <div className="swiper-zoom-container">
-                    <img src={src} alt={p.name} />
+                      ))}
+                    </div>
+                    <article aria-live="polite" key={step}>
+                      <Stage index={step} />
+                      <div>
+                        <h3>{steps[step][lang]}</h3>
+                        {steps[step][lang + 2]}
+                      </div>
+                    </article>
                   </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          )}
-        </dialog>
-        <section id="contact" className="wash">
-          <h2>{t("Discuss your project", "உங்கள் திட்டம் பற்றி பேசலாம்")}</h2>
-          <p>
-            {t(
-              "Personal consultations are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
-              "அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும். தொலைபேசியில் பேசிய பிறகே நேரில் சந்திக்க நேரம் ஏற்பாடு செய்யப்படும்.",
+                </section>
+                <section id="about" className="wash">
+                  <small>04 / {t("About", "அறிமுகம்")}</small>
+                  <h2>
+                    {c.name ||
+                      t("Independent civil engineer", "சுயாதீன கட்டிடப் பொறியாளர்")}
+                  </h2>
+                  {c.photo && <img width="320" src={c.photo} alt={c.name} />}
+                  {[
+                    c.qualifications,
+                    c.background,
+                    c.expertise,
+                    c.philosophy,
+                  ].map((v) => v && <p key={v}>{v}</p>)}
+                  {c.experience > 0 && (
+                    <h3 style={{ display: "block" }}>
+                      <span className="counter">{c.experience}</span>+{" "}
+                      {t("years of experience", "ஆண்டுகள் அனுபவம்")}
+                    </h3>
+                  )}
+                  <p>
+                    {t(
+                      "At MSV Construction, you work directly with an independent engineer. He turns your ideas into an AutoCAD plan, checks how light and air move through the rooms, and follows the work on site from the first foundation to the final handover.",
+                      "MSV Construction நிறுவனத்தில் நீங்கள் பொறியாளருடன் நேரடியாகப் பணியாற்றலாம். உங்கள் எண்ணங்களை AutoCAD வரைபடமாக மாற்றி, அறைகளில் வெளிச்சமும் காற்றோட்டமும் கிடைப்பதை ஆராய்ந்து, அடித்தளம் முதல் ஒப்படைப்பு வரை பணிகளை மேற்பார்வையிடுகிறார்.",
+                    )}
+                  </p>
+                </section>
+              </>
+            ) : project ? (
+              <section className="detail">
+                <Link to="/#projects">
+                  <ArrowLeft />
+                  {t("Projects", "திட்டங்கள்")}
+                </Link>
+                <h2>{project.name}</h2>
+                {project.example && !project.bhk && !project.floors && (
+                  <div className="spec">
+                    <small>
+                      {t(
+                        "Sample details · awaiting confirmation",
+                        "மாதிரி விவரங்கள் · இன்னும் உறுதி செய்யப்படவில்லை",
+                      )}
+                    </small>
+                    <strong>
+                      {project.example.floors} {t("floors", "தளங்கள்")}　/　
+                      {project.example.bhk} BHK
+                    </strong>
+                  </div>
+                )}
+                <small>
+                  {project.sample && sample + " / "}
+                  {project.category[lang]}
+                </small>
+                <p>
+                  {[
+                    project.location,
+                    project.completionYear ?? project.year,
+                    project.buildingType,
+                    project.bhk,
+                    project.plotArea && t("Plot ", "நிலம் ") + project.plotArea,
+                    project.builtUpArea &&
+                      t("Built-up ", "கட்டிடம் ") + project.builtUpArea,
+                    project.liftAvailable == null
+                      ? null
+                      : project.liftAvailable
+                        ? t("Lift", "மின்தூக்கி")
+                        : t("No lift", "மின்தூக்கி இல்லை"),
+                    project.plot,
+                    project.area,
+                    project.floors && project.floors + t(" floors", " தளங்கள்"),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <p>{project.description}</p>
+                <div className="flex gap-3 flex-wrap">
+                  <Link
+                    className="pill"
+                    to={"/contact?project=" + project.slug}
+                  >
+                    {t(
+                      "Enquire about this project",
+                      "இந்தத் திட்டம் பற்றி விசாரிக்க",
+                    )}
+                    <ArrowUpRight />
+                  </Link>
+                  <button
+                    className="pill glass"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(location.href);
+                        H(true);
+                      } catch {
+                        prompt("URL", location.href);
+                      }
+                    }}
+                  >
+                    <Share2 />
+                    {shared ? t("Copied", "நகலெடுத்தது") : t("Share", "பகிர்")}
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <section className="detail">
+                <h2>404</h2>
+                <Link to="/">← {c.brand}</Link>
+              </section>
             )}
-          </p>
-          <div className="channels flex gap-6 flex-wrap">
-            {contact}
-            {c.phone && <span>{c.phone}</span>}
-          </div>
-          <p>
-            {t(
-              "Prepare a WhatsApp message",
-              "WhatsApp செய்திக்கான விருப்ப விவரங்கள்",
+            {(project || pathname === "/") && (
+              <section id="gallery">
+                <h2>{t("Photo gallery", "புகைப்படங்கள்")}</h2>
+                {gallery.map((p) => (
+                  <div key={p.slug}>
+                    <h3>
+                      {p.name} {p.sample && " / " + sample}
+                    </h3>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {photos.map(
+                        ({ src, p: item }, i) =>
+                          item === p && (
+                            <button
+                              key={i}
+                              onClick={() => {
+                                Z(i);
+                                dialog.current?.showModal();
+                              }}
+                            >
+                              <figure
+                                style={{
+                                  viewTransitionName:
+                                    project && src === p.images[0]
+                                      ? p.slug
+                                      : undefined,
+                                }}
+                              >
+                                {" "}
+                                <img
+                                  loading="lazy"
+                                  srcSet={responsive(p, src)}
+                                  sizes="(max-width:800px) 95vw, 45vw"
+                                  src={src}
+                                  alt={p.name + " " + (i + 1)}
+                                />
+                                <Maximize2 />
+                              </figure>
+                            </button>
+                          ),
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </section>
             )}
-          </p>
-          <React.Suspense fallback={null}>
-            <Enquiry t={t} inquiry={inquiry} wa={wa} />
-          </React.Suspense>
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({
-                top: 0,
-                behavior: reduced ? "instant" : "smooth",
-              });
-            }}
-          >
-            <ArrowUp />
-            {t("Back to top", "மேலே செல்ல")}
-          </a>
-        </section>
+            <dialog
+              aria-label={t("Project photographs", "கட்டிடப் படங்கள்")}
+              ref={dialog}
+              data-lenis-prevent
+              onClose={() => Z(-1)}
+            >
+              <button
+                aria-label="Close"
+                onClick={() => dialog.current?.close()}
+              >
+                <X />
+              </button>
+              {zoom >= 0 && (
+                <Swiper
+                  speed={reduced ? 0 : 500}
+                  modules={[Keyboard, Navigation, Zoom]}
+                  keyboard
+                  navigation
+                  zoom
+                  initialSlide={zoom}
+                >
+                  {photos.map(({ src, p }, i) => (
+                    <SwiperSlide key={i}>
+                      <div className="swiper-zoom-container">
+                        <img src={src} alt={p.name} />
+                      </div>
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              )}
+            </dialog>
+          </>
+        )}
+        {isContact && (
+          <section id="contact" className="wash">
+            {selected && (
+              <Link to={"/projects/" + selected.slug}>
+                <ArrowLeft />
+                {selected.name}
+              </Link>
+            )}
+            <h2>{t("Discuss your project", "உங்கள் திட்டம் பற்றி பேசலாம்")}</h2>
+            <p>
+              {t(
+                "Personal consultations are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
+                "அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும். தொலைபேசியில் பேசிய பிறகே நேரில் சந்திக்க நேரம் ஏற்பாடு செய்யப்படும்.",
+              )}
+            </p>
+            <div className="channels flex gap-6 flex-wrap">
+              {contact}
+              {c.phone && <span>{c.phone}</span>}
+            </div>
+            <p>
+              {t(
+                "Prepare a WhatsApp message",
+                "WhatsApp செய்திக்கான விருப்ப விவரங்கள்",
+              )}
+            </p>
+            <React.Suspense fallback={null}>
+              <Enquiry t={t} inquiry={inquiry} wa={wa} />
+            </React.Suspense>
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({
+                  top: 0,
+                  behavior: reduced ? "instant" : "smooth",
+                });
+              }}
+            >
+              <ArrowUp />
+              {t("Back to top", "மேலே செல்ல")}
+            </a>
+          </section>
+        )}{" "}
       </main>
-      {(c.phone || c.whatsapp) && <footer>{contact}</footer>}
+      {isContact && <footer>{contact}</footer>}
     </div>
   );
 }
