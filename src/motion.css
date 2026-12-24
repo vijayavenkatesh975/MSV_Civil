@@ -135,7 +135,7 @@
   .unlock {
     animation: turnKey 0.85s both;
   }
-  #process article div,
+
   .spec {
     animation: rise 0.5s backwards;
   }
@@ -394,5 +394,157 @@
   }
   .facts {
     font-size: 16px;
+  }
+}
+
+.elevation {
+  display: block;
+  width: min(100%, 900px);
+  margin: 0 auto 45px;
+  color: var(--tone-a);
+}
+.stage-panel {
+  touch-action: pan-y pinch-zoom;
+}
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.stage-tools span {
+  flex: 1;
+  height: 3px;
+  background: #8884;
+}
+.stage-tools i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--spectrum);
+  transform-origin: left;
+  transition: transform 0.45s ease;
+}
+.stage-panel .round {
+  width: 44px;
+  height: 44px;
+}
+.brand svg path {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand svg path {
+    animation: tower 0.7s cubic-bezier(0.22, 0.7, 0.28, 1) 1s backwards;
+  }
+  .brand svg path:nth-child(2) {
+    animation-delay: 1.14s;
+  }
+  .brand svg path:nth-child(3) {
+    animation-delay: 1.27s;
+  }
+  .brand:is(:hover, :focus-visible) svg path {
+    animation: rebuild 0.55s backwards;
+  }
+  .brand:is(:hover, :focus-visible) svg path:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .brand:is(:hover, :focus-visible) svg path:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .brand > span {
+    animation: word 0.75s 1.2s backwards;
+  }
+  .stage-panel [aria-live] > div {
+    animation: stageEnter 0.42s ease-out;
+  }
+  .study img {
+    animation: reframe 0.85s ease-out;
+  }
+  main:has(.study) {
+    view-transition-name: portfolio;
+  }
+  ::view-transition-old(portfolio) {
+    animation: depart 0.48s both;
+  }
+  ::view-transition-new(portfolio) {
+    animation: arrive 0.65s cubic-bezier(0.22, 0.74, 0.22, 1) both;
+  }
+  :root[data-direction="previous"]::view-transition-new(portfolio) {
+    animation-name: returnFrame;
+  }
+  @media (max-width: 760px) {
+    ::view-transition-new(portfolio) {
+      animation-duration: 0.42s;
+    }
+    ::view-transition-old(portfolio) {
+      animation-duration: 0.32s;
+    }
+    nav.show a {
+      animation: stageEnter 0.32s backwards;
+    }
+    nav.show a:nth-child(2) {
+      animation-delay: 0.04s;
+    }
+    nav.show a:nth-child(3) {
+      animation-delay: 0.08s;
+    }
+    nav.show a:nth-child(4) {
+      animation-delay: 0.12s;
+    }
+    nav.show a:nth-child(5) {
+      animation-delay: 0.16s;
+    }
+  }
+}
+@keyframes tower {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes rebuild {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes word {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes stageEnter {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes reframe {
+  from {
+    opacity: 0.5;
+    transform: scale(0.965);
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+}
+@keyframes arrive {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes returnFrame {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }

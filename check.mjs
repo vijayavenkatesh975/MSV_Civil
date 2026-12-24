@@ -79,6 +79,12 @@ try {
   await p.click(".study button");
   await p.keyboard.press("ArrowRight");
   await p.keyboard.press("Escape");
+  const first = p.url();
+  await p.locator(".switcher a").last().click();
+  await p.waitForURL((url) => url.href !== first);
+  await p.waitForTimeout(700);
+  await p.locator(".switcher a").first().click();
+  await p.waitForURL(first);
   await p.click("header .brand");
   await p.click("text=தமிழ்");
   console.log(
@@ -99,6 +105,28 @@ try {
     );
   }
   assert.equal(actions.size, 7);
+  await p.locator(".stage-panel").press("ArrowRight");
+  assert.equal(
+    await p.locator("#process .row").first().getAttribute("aria-pressed"),
+    "true",
+  );
+  await p.click(".stage-tools button:last-child");
+  assert.equal(
+    await p.locator("#process .row").nth(1).getAttribute("aria-pressed"),
+    "true",
+  );
+  await p
+    .locator(".elevation")
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await p.waitForTimeout(700);
+  assert.equal(
+    await p
+      .locator(".elevation path")
+      .last()
+      .evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset)),
+    0,
+  );
+
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.getByText("EN", { exact: true }).click();

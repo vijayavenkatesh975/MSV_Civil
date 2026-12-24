@@ -1047,14 +1047,14 @@ main section.wash:before {
   overflow: hidden;
   contain: strict;
 
-  --pair-one: #071938 8%, #310914 92%;
-  --pair-two: #03292d 8%, #20113b 92%;
-  --pair-three: #310e25 8%, #062437 92%;
+  --pair-one: #0b2553 0%, #000 90%;
+  --pair-two: #06372d 0%, #000 90%;
+  --pair-three: #470b20 0%, #000 90%;
 }
 [data-theme="light"] .ambient {
-  --pair-one: #dbeaff 8%, #ffe3e7 92%;
-  --pair-two: #d2f4ed 8%, #eee2ff 92%;
-  --pair-three: #fbe0ee 8%, #d6effc 92%;
+  --pair-one: #cee4ff 0%, #fff 90%;
+  --pair-two: #c8f4df 0%, #fff 90%;
+  --pair-three: #ffdae5 0%, #fff 90%;
 }
 .ambient > div {
   position: absolute;

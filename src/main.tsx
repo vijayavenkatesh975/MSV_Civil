@@ -243,6 +243,24 @@ function App() {
     gsap.ticker.add(tick);
     if (target) lenis.scrollTo(target, { force: true });
     const ctx = gsap.context(() => {
+      if (document.querySelector(".elevation"))
+        gsap.fromTo(
+          ".elevation path",
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            stagger: 0.32,
+            ease: "none",
+            duration: 1,
+            scrollTrigger: {
+              trigger: ".elevation",
+              start: "top 96%",
+              end: "bottom 62%",
+              scrub: 0.35,
+            },
+          },
+        );
+
       const counter = document.querySelector(".counter");
       if (counter)
         gsap.fromTo(
@@ -338,6 +356,22 @@ function App() {
   function hidePointer() {
     if (pointer.current) pointer.current.style.opacity = "0";
   }
+  const origin = useRef([0, 0]);
+  function changeStage(next: number) {
+    const i = (next + steps.length) % steps.length;
+    S(i);
+    const tab = document.querySelectorAll<HTMLElement>("#process .row")[i];
+    const strip = tab?.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth)
+      strip.scrollTo({
+        left:
+          strip.scrollLeft +
+          tab.getBoundingClientRect().left -
+          strip.getBoundingClientRect().left +
+          (tab.offsetWidth - strip.clientWidth) / 2,
+        behavior: reduced ? "instant" : "smooth",
+      });
+  }
   const go = (d: number) => I((index + d + projects.length) % projects.length);
   const touch = useRef(0);
   const contact = (
@@ -397,7 +431,9 @@ function App() {
       <header className={open || pathname !== "/" ? "solid" : ""}>
         <Link className="brand" to="/#home">
           <svg width="39" height="40" viewBox="0 0 40 40" fill="currentColor">
-            <path d="M1 36V14L20 3v7L7 18v18zm10 0V20l9-6v22h-5V23l-1 1v12zm13 0V4l14 9v23h-6V16l-3-2v22z" />
+            <path d="M1 36V14L20 3v7L7 18v18z" />
+            <path d="M11 36V20l9-6v22h-5V23l-1 1v12z" />
+            <path d="M24 36V4l14 9v23h-6V16l-3-2v22z" />
           </svg>
           <span>
             {c.brand.split(" ")[0]}
@@ -657,23 +693,101 @@ function App() {
                           key={i}
                           className="row"
                           aria-pressed={step === i}
-                          onClick={() => S(i)}
+                          onClick={() => changeStage(i)}
                         >
                           {num(i + 1)}　{s[lang]}
                           <ArrowUpRight />
                         </button>
                       ))}
                     </div>
-                    <article aria-live="polite" key={step}>
-                      <Stage index={step} />
-                      <div>
-                        <h3>{steps[step][lang]}</h3>
-                        {steps[step][lang + 2]}
+                    <article
+                      className="stage-panel"
+                      tabIndex={0}
+                      aria-label={t("Construction stages", "கட்டுமானப் படிகள்")}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                          e.preventDefault();
+                          changeStage(step + (e.key === "ArrowRight" ? 1 : -1));
+                        }
+                      }}
+                      onTouchStart={(e) => {
+                        origin.current = [
+                          e.touches[0].clientX,
+                          e.touches[0].clientY,
+                        ];
+                      }}
+                      onTouchEnd={(e) => {
+                        const finger = e.changedTouches[0];
+                        const dx = origin.current[0] - finger.clientX;
+                        if (
+                          Math.abs(dx) >
+                          Math.max(
+                            48,
+                            Math.abs(origin.current[1] - finger.clientY) * 1.6,
+                          )
+                        )
+                          changeStage(step + Math.sign(dx));
+                      }}
+                    >
+                      <div className="stage-tools">
+                        <button
+                          className="round"
+                          aria-label={t("Previous stage", "முந்தைய படி")}
+                          onClick={() => changeStage(step - 1)}
+                        >
+                          <ArrowLeft />
+                        </button>
+                        <small>
+                          {num(step + 1)} / {num(steps.length)}
+                        </small>
+                        <span>
+                          <i
+                            style={{
+                              transform:
+                                "scaleX(" + (step + 1) / steps.length + ")",
+                            }}
+                          />
+                        </span>
+                        <button
+                          className="round"
+                          aria-label={t("Next stage", "அடுத்த படி")}
+                          onClick={() => changeStage(step + 1)}
+                        >
+                          <ArrowRight />
+                        </button>
+                      </div>
+                      <div aria-live="polite">
+                        <div key={step}>
+                          <Stage index={step} />
+                          <div>
+                            <h3>{steps[step][lang]}</h3>
+                            {steps[step][lang + 2]}
+                          </div>
+                        </div>
                       </div>
                     </article>
                   </div>
                 </section>
                 <section id="about" className="wash">
+                  <svg
+                    className="elevation"
+                    aria-hidden="true"
+                    viewBox="0 0 680 150"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeDasharray="1"
+                  >
+                    {[
+                      "M4 136H676M82 144V68H590V144M57 68H622M66 74H614",
+                      "M183 68V16H524V68M162 16H550M174 10H539V16M348 16V68M435 16V68",
+                      "M104 136V86H229V136M120 86V136M166 86V136M209 86V136M273 136V80H334V136M365 136V87H561V136M414 87V136M463 87V136M512 87V136",
+                      "M204 68V29H321V68M244 29V68M281 29V68M364 68V29H505V68M463 29V68M347 48H524M347 53H524",
+                      "M43 140V48M38 68H48M38 136H48M636 140V8M631 136H641M631 16H641M570 136V104L600 84L630 104V136M22 145H655",
+                    ].map((d) => (
+                      <path key={d} d={d} pathLength="1" />
+                    ))}
+                  </svg>
                   <small>04 / {t("About", "அறிமுகம்")}</small>
                   <h2>
                     {c.name ||
@@ -758,7 +872,7 @@ function App() {
                 </Link>
                 <h2>{project.name}</h2>
                 {project.exterior && (
-                  <div className="study">
+                  <div className="study" key={project.slug}>
                     <button
                       onClick={() => {
                         Z(0);
@@ -906,7 +1020,15 @@ function App() {
                             projects.length
                         ];
                       return (
-                        <Link key={dir} to={"/projects/" + other.slug}>
+                        <Link
+                          key={dir}
+                          viewTransition={!reduced}
+                          onClick={() =>
+                            (root.dataset.direction =
+                              dir > 0 ? "next" : "previous")
+                          }
+                          to={"/projects/" + other.slug}
+                        >
                           {dir < 0 && <ArrowLeft />}
                           <img
                             loading="lazy"
