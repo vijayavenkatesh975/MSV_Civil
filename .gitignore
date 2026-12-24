@@ -1,0 +1,11 @@
+node_modules
+dist
+*.log
+preview.png
+
+building assets/
+.env*
+*.tmp
+public/[1-6].webp
+.local/
+mobile.png

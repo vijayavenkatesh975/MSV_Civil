@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/mark.svg" />
+    <title>MSV Construction</title>
+    <meta
+      name="description"
+      content="Explore architectural projects and discuss your construction plans with an independent civil engineer."
+    />
+    <meta property="og:title" content="MSV Construction" />
+    <meta
+      property="og:image"
+      content="/images/projects/project-04/front.webp"
+    />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.theme || "dark";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <style>
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        pointer-events: none;
+        display: grid;
+        place-content: center;
+        background:
+          radial-gradient(circle at center, #182331, transparent 55%),
+          linear-gradient(90deg, #fff1 1px, transparent 1px) 0 0/50px 50px,
+          linear-gradient(#fff1 1px, transparent 1px) 0 0/50px 50px,
+          #090909;
+        color: white;
+        text-align: center;
+        font: 600 18px sans-serif;
+        animation: exit 1.15s forwards;
+      }
+      #intro svg {
+        stroke-dasharray: 500;
+        animation: sketch 0.85s;
+      }
+      #intro span {
+        animation: show 0.65s;
+      }
+      @keyframes sketch {
+        from {
+          stroke-dashoffset: 500;
+        }
+      }
+      @keyframes show {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0);
+        }
+      }
+      @keyframes exit {
+        65% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-5%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro {
+          display: none;
+        }
+      }
+    </style>
+    <div aria-hidden="true" id="intro">
+      <svg viewBox="0 0 160 90" width="180" stroke="#bfe3ff" fill="none">
+        <path
+          d="M8 80H152M30 80V28L80 6L130 28V80M80 6V80M40 80V37L70 24V80M90 35H120V52H90Z"
+        /></svg
+      ><span>MSV Construction</span>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

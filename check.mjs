@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import projects from "./src/projects.json" with { type: "json" };
+import { preview } from "vite";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+});
+import { chromium } from "playwright";
+const b = await chromium.launch({ channel: "msedge" });
+try {
+  const p = await b.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 0.5,
+    hasTouch: true,
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await p.addInitScript(() => {
+    window.open = (url) => (window.previewUrl = url);
+  });
+  p.setDefaultTimeout(4000);
+  await p.goto("http://127.0.0.1:4173");
+  await p.waitForTimeout(1800);
+  await p.screenshot({ path: "preview.png" });
+  const session = await p.context().newCDPSession(p);
+  for (const [type, x] of [
+    ["touchStart", 800],
+    ["touchMove", 520],
+    ["touchEnd", 0],
+  ])
+    await session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x ? [{ x, y: 320 }] : [],
+    });
+  await p.waitForTimeout(200);
+  assert((await p.locator(".rail strong").innerText()).includes("05"));
+  await p.click("[aria-label=Next]");
+  await p.click(".intro a");
+  await p.waitForTimeout(1500);
+  const box = await p.locator("#projects .swiper").boundingBox();
+  await p.mouse.move(box.x + 650, box.y + 150);
+  await p.mouse.down();
+  await p.mouse.move(box.x + 90, box.y + 150, { steps: 16 });
+  await p.mouse.up();
+  await p.waitForTimeout(650);
+  assert(
+    (await p
+      .locator("#projects .swiper")
+      .evaluate((el) => el.swiper.activeIndex)) > 0,
+  );
+  await p.goto("http://127.0.0.1:4173/");
+
+  await p.click("[aria-label=Theme]");
+  await p.reload();
+  console.log(await p.locator("html").getAttribute("data-theme"));
+  for (const width of [1440, 820, 390]) {
+    await p.setViewportSize({ width, height: 844 });
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    if (width === 390) {
+      await p.waitForTimeout(1300);
+      await p.screenshot({ path: "mobile.png" });
+    }
+  }
+  await p.click(".rail a:last-child");
+  await p.click("#gallery button");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("Escape");
+  await p.click("header .brand");
+  await p.click("text=தமிழ்");
+  console.log(
+    await p.locator("h1").innerText(),
+    await p.evaluate(() => document.body.scrollWidth),
+  );
+  await p.reload();
+  assert.equal(await p.locator("html").getAttribute("lang"), "ta");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.getByText("EN", { exact: true }).click();
+  await p.goto("http://127.0.0.1:4173/");
+  await p.locator("#gallery button").first().click();
+  await p.keyboard.press("ArrowRight");
+  await p.waitForTimeout(200);
+  assert.equal(
+    await p.locator("dialog .swiper").evaluate((el) => el.swiper.activeIndex),
+    1,
+  );
+  await p.keyboard.press("Escape");
+  for (const [i, a] of projects.entries()) {
+    const url = "http://127.0.0.1:4173/projects/" + a.slug;
+    await p.goto(url);
+    await p.waitForSelector(".detail");
+    assert.equal(await p.locator(".detail p:visible").count(), 0);
+    const chat = new URL(
+      await p.locator(".detail a.pill").getAttribute("href"),
+    );
+    assert.equal(chat.pathname, "/919380614590");
+    assert(chat.searchParams.get("text").includes(url));
+    assert.equal(
+      await p.locator("footer a").first().getAttribute("href"),
+      "tel:+919380614590",
+    );
+    await p.evaluate(
+      async (urls) =>
+        Promise.all(
+          urls.map(async (src) => {
+            const img = new Image();
+            img.src = src;
+            await img.decode();
+          }),
+        ),
+      [...a.images, a.small],
+    );
+  }
+  for (const [i, v] of ["K & P", "Chennai", "Home"].entries())
+    await p.locator("input").nth(i).fill(v);
+  await p.click("form button");
+  assert(
+    new URL(await p.evaluate(() => window.previewUrl)).searchParams
+      .get("text")
+      .includes("K & P"),
+  );
+  await p.goto("http://127.0.0.1:4173/missing");
+  await p.waitForSelector("text=404");
+  assert.deepEqual(errors, []);
+  console.log("Passed", projects.length);
+} finally {
+  await b.close();
+  server.httpServer.close();
+}
