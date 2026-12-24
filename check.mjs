@@ -187,6 +187,42 @@ try {
       .get("text")
       .includes("K & P"),
   );
+  await p.click(".planning-link");
+  await p.waitForSelector(".planning-form");
+  assert.equal(await p.locator("input:required").count(), 2);
+  assert.equal(await p.locator("input").count(), 10);
+  const details = [
+    "A & B",
+    "Madurai",
+    "45 ft",
+    "30 ft",
+    "East",
+    "G+1",
+    "3 BHK",
+    "2 cars",
+    "North kitchen",
+    "Study & balcony",
+  ];
+  for (let i = 0; i < 2; i++) await p.locator("input").nth(i).fill(details[i]);
+  await p.click("form button");
+  const planned = async () =>
+    new URL(await p.evaluate(() => window.previewUrl));
+  assert.equal((await planned()).pathname, "/919380614590");
+  assert.equal(
+    (await planned()).searchParams.get("text").split("\n").length,
+    3,
+  );
+  for (let i = 2; i < 10; i++) await p.locator("input").nth(i).fill(details[i]);
+  await p.click("form button");
+  for (const value of details)
+    assert((await planned()).searchParams.get("text").includes(value));
+  await p.click("text=தமிழ்");
+  await p.click("form button");
+  assert((await planned()).searchParams.get("text").includes("வாஸ்து"));
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  await p.goto("http://127.0.0.1:4173/");
+  await p.click(".remote-plan a");
+  await p.waitForSelector(".planning-form");
   await p.goto("http://127.0.0.1:4173/missing");
   await p.waitForSelector("text=404");
   assert.deepEqual(errors, []);

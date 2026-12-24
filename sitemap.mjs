@@ -5,6 +5,7 @@ if (domain) {
   const links = [
     "/",
     "/contact",
+    "/contact/planning",
     ...projects.map(
       (p, i) => "/projects/" + (p.id || p.slug || "project-" + (i + 1)),
     ),

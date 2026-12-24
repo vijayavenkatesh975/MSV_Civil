@@ -140,7 +140,8 @@ const num = (n: number) => String(n).padStart(2, "0");
 function App() {
   const { pathname: raw, hash, key, search } = useLocation();
   const pathname = raw.replace(/\/$/, "") || "/";
-  const isContact = pathname === "/contact";
+  const planning = pathname === "/contact/planning";
+  const isContact = planning || pathname === "/contact";
   const selected = isContact
     ? projects.find(
         (p) => p.slug === new URLSearchParams(search).get("project"),
@@ -179,24 +180,28 @@ function App() {
     id === "Contact" ? "/contact" : "/#" + id.toLowerCase();
   const wa = (message: string) =>
     "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent(message);
-  const inquiry =
-    t(
-      "Hello MSV Construction, I would like to discuss a construction project. When would be a good time to speak by phone?",
-      "வணக்கம் MSV Construction, கட்டுமானப் பணி பற்றிப் பேச விரும்புகிறேன். எப்போது தொலைபேசியில் பேசலாம்?",
-    ) +
-    (selected
-      ? "\n" +
-        t(
-          "I liked this project and would like to discuss a similar build",
-          "இதே போன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்",
-        ) +
-        " – " +
-        selected.name +
-        "\n" +
-        location.origin +
-        "/projects/" +
-        selected.slug
-      : "");
+  const inquiry = planning
+    ? t(
+        "Hello MSV Construction, I need architectural drawings or a 2D floor plan only. Could we discuss this online?",
+        "வணக்கம் MSV Construction, எனக்கு கட்டிட வரைபடம் அல்லது 2D தள வரைபடம் மட்டும் தேவை. இணையவழியில் இது குறித்துப் பேசலாமா?",
+      )
+    : t(
+        "Hello MSV Construction, I would like to discuss a construction project. When would be a good time to speak by phone?",
+        "வணக்கம் MSV Construction, கட்டுமானப் பணி பற்றிப் பேச விரும்புகிறேன். எப்போது தொலைபேசியில் பேசலாம்?",
+      ) +
+      (selected
+        ? "\n" +
+          t(
+            "I liked this project and would like to discuss a similar build",
+            "இதே போன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்",
+          ) +
+          " – " +
+          selected.name +
+          "\n" +
+          location.origin +
+          "/projects/" +
+          selected.slug
+        : "");
   useEffect(() => {
     root.lang = lang ? "ta" : "en";
     root.dataset.theme = light ? "light" : "dark";
@@ -210,9 +215,11 @@ function App() {
     H(false);
     Z(-1);
     document.title =
-      (isContact
-        ? t("Contact", "தொடர்பு")
-        : project?.name || t("Civil Engineering", "கட்டிடப் பொறியியல்")) +
+      (planning
+        ? c.onlinePlanning[lang]
+        : isContact
+          ? t("Contact", "தொடர்பு")
+          : project?.name || t("Civil Engineering", "கட்டிடப் பொறியியல்")) +
       " | " +
       c.brand;
     const target = document.getElementById(hash.slice(1));
@@ -682,6 +689,27 @@ function App() {
                       );
                     })}
                   </div>
+                  <div className="remote-plan reveal">
+                    <div>
+                      <small>{t("Remote service", "இணையவழி சேவை")}</small>
+                      <h3>{c.onlinePlanning[lang]}</h3>
+                      <p>
+                        {t(
+                          "Outside our construction area? Request architectural drawings or a 2D floor plan without booking construction. Start online from wherever you live.",
+                          "எங்கள் கட்டுமானச் சேவைப் பகுதிக்கு வெளியே வசிக்கிறீர்களா? கட்டுமானப் பணியை ஒப்படைக்காமலேயே கட்டிட வரைபடம் அல்லது 2D தள வரைபடம் பெற இணையவழியில் விசாரிக்கலாம்.",
+                        )}
+                      </p>
+                      <Link
+                        className="pill"
+                        to="/contact/planning"
+                        viewTransition={!reduced}
+                      >
+                        {t("Enquire about plans", "வரைபடம் பற்றி விசாரிக்க")}
+                        <ArrowUpRight />
+                      </Link>
+                    </div>
+                    <Stage index={2} />
+                  </div>
                 </section>
                 <section id="process">
                   <small>03 / {t("Typical process", "பொதுவான நடைமுறை")}</small>
@@ -1137,31 +1165,80 @@ function App() {
         )}
         {isContact && (
           <section id="contact" className="wash">
-            {selected && (
-              <Link to={"/projects/" + selected.slug}>
-                <ArrowLeft />
-                {selected.name}
-              </Link>
+            {planning ? (
+              <>
+                <Link to="/#services">
+                  <ArrowLeft />
+                  {t("Services", "சேவைகள்")}
+                </Link>
+                <h2>{c.onlinePlanning[lang]}</h2>
+                <div className="plan-copy">
+                  <div>
+                    <p>
+                      {t(
+                        "You can start from anywhere, even outside our construction area. No in-person visit is needed for an initial enquiry. Discuss pricing, delivery time, drawing formats and revisions directly with the engineer.",
+                        "எங்கள் கட்டுமானச் சேவைப் பகுதிக்கு வெளியிருந்தும் விசாரிக்கலாம். முதல் ஆலோசனைக்கு நேரில் வர வேண்டியதில்லை. கட்டணம், வழங்கும் காலம், வரைபடக் கோப்பு வடிவங்கள் மற்றும் திருத்தங்கள் குறித்து பொறியாளருடன் நேரடியாகப் பேசலாம்.",
+                      )}
+                    </p>
+                    <p>
+                      {t(
+                        "After opening WhatsApp, attach any sketches or documents you already have.",
+                        "WhatsApp திறந்ததும் உங்களிடம் உள்ள வரைபடங்கள் அல்லது ஆவணங்களை இணைக்கலாம்.",
+                      )}
+                    </p>
+                  </div>
+                  <aside>
+                    <DraftingCompass />
+                    <h3>{t("Before you build", "கட்டுமானத்திற்கு முன்")}</h3>
+                    {t(
+                      "A concept plan helps you explore room layouts. Do not use it to build. Construction-ready drawings require site-specific verification and all applicable approvals.",
+                      "முதற்கட்ட வரைபடம் அறைகளின் அமைப்பைத் தேர்வு செய்ய உதவும். அதை வைத்து கட்டுமானத்தைத் தொடங்க வேண்டாம். கட்டுமான வரைபடங்களுக்கு அந்த இடத்திற்கான சரிபார்ப்பும் தேவையான அனுமதிகளும் அவசியம்.",
+                    )}
+                  </aside>
+                </div>
+                <h3>
+                  {t("WhatsApp planning enquiry", "WhatsApp வரைபட விசாரணை")}
+                </h3>
+                <p>
+                  {t(
+                    "Only your name and project location are required. Leave other fields blank if unsure. Include units such as ft or m with dimensions.",
+                    "பெயரும் கட்டுமான இடமும் மட்டும் அவசியம். தெரியாத விவரங்களை நிரப்ப வேண்டாம். அளவுகளை அடி அல்லது மீட்டரில் குறிப்பிடவும்.",
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                {selected && (
+                  <Link to={"/projects/" + selected.slug}>
+                    <ArrowLeft />
+                    {selected.name}
+                  </Link>
+                )}
+                <h2>{t("Discuss your project", "உங்கள் திட்டம் பற்றி பேசலாம்")}</h2>
+                <p>
+                  {t(
+                    "Personal consultations are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
+                    "அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும். தொலைபேசியில் பேசிய பிறகே நேரில் சந்திக்க நேரம் ஏற்பாடு செய்யப்படும்.",
+                  )}
+                </p>
+                <div className="channels flex gap-6 flex-wrap">
+                  {contact}
+                  {c.phone && <span>{c.phone}</span>}
+                </div>
+                <p>
+                  {t(
+                    "Prepare a WhatsApp message",
+                    "WhatsApp செய்திக்கான விருப்ப விவரங்கள்",
+                  )}
+                </p>
+                <Link className="planning-link" to="/contact/planning">
+                  {c.onlinePlanning[lang]}
+                  <ArrowUpRight />
+                </Link>
+              </>
             )}
-            <h2>{t("Discuss your project", "உங்கள் திட்டம் பற்றி பேசலாம்")}</h2>
-            <p>
-              {t(
-                "Personal consultations are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
-                "அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும். தொலைபேசியில் பேசிய பிறகே நேரில் சந்திக்க நேரம் ஏற்பாடு செய்யப்படும்.",
-              )}
-            </p>
-            <div className="channels flex gap-6 flex-wrap">
-              {contact}
-              {c.phone && <span>{c.phone}</span>}
-            </div>
-            <p>
-              {t(
-                "Prepare a WhatsApp message",
-                "WhatsApp செய்திக்கான விருப்ப விவரங்கள்",
-              )}
-            </p>
             <React.Suspense fallback={null}>
-              <Enquiry t={t} inquiry={inquiry} wa={wa} />
+              <Enquiry planning={planning} t={t} inquiry={inquiry} wa={wa} />
             </React.Suspense>
             <a
               href="#home"
@@ -1179,7 +1256,7 @@ function App() {
           </section>
         )}{" "}
       </main>
-      {isContact && <footer>{contact}</footer>}
+      {isContact && !planning && <footer>{contact}</footer>}
     </div>
   );
 }

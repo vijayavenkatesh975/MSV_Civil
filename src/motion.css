@@ -548,3 +548,66 @@
     clip-path: inset(0);
   }
 }
+
+.remote-plan,
+.plan-copy {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 4vw;
+}
+.remote-plan,
+.plan-copy aside {
+  padding: clamp(20px, 3vw, 46px);
+  background: var(--panel);
+  border: 1px solid #8885;
+  border-radius: 14px;
+}
+.remote-plan {
+  margin-top: 28px;
+}
+.remote-plan h3 {
+  font-size: clamp(26px, 3vw, 46px);
+  line-height: 1.2;
+}
+.remote-plan .blueprint {
+  color: var(--tone-a);
+}
+.plan-copy aside svg,
+.planning-link {
+  color: var(--tone-a);
+}
+.plan-copy p {
+  max-width: 62ch;
+}
+.planning-form > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.planning-form button {
+  grid-column: 1/-1;
+  justify-self: start;
+  white-space: normal;
+  padding-block: 14px;
+}
+
+.planning-form button {
+  order: 2;
+}
+.planning-form output {
+  order: 1;
+}
+@media (max-width: 760px) {
+  .remote-plan,
+  .plan-copy,
+  .planning-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .remote-plan .blueprint {
+    grid-row: 1;
+    height: 125px;
+  }
+  .planning-form button {
+    width: 100%;
+  }
+}
