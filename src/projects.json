@@ -7,7 +7,18 @@
     "example": {
       "floors": 2,
       "bhk": 3
-    }
+    },
+    "exterior": [
+      [
+        "A tall strip of blue glass separates the arched window from the recessed balcony.",
+        "நீண்ட நீலக் கண்ணாடிப் பகுதி வளைந்த ஜன்னலையும் உள்வாங்கிய பால்கனியையும் பிரிக்கிறது."
+      ],
+      ["Sage green, ivory and terracotta", "இளம்பச்சை, வெண்மை, செம்மண் நிறம்"],
+      [
+        "A black gate with gold detailing sits beneath the balcony.",
+        "பால்கனிக்குக் கீழே தங்க நிற அலங்காரத்துடன் கருப்பு வாயில் உள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-02",
@@ -17,7 +28,18 @@
     "example": {
       "floors": 3,
       "bhk": 2
-    }
+    },
+    "exterior": [
+      [
+        "Geometric screens wrap the corner and continue across the balcony fronts.",
+        "வடிவியல் வேலைப்பாடுள்ள தடுப்புகள் கட்டிடத்தின் மூலையிலிருந்து பால்கனி வரை தொடர்கின்றன."
+      ],
+      ["Sand, cream and charcoal", "மணல் நிறம், கிரீம், அடர் சாம்பல்"],
+      [
+        "A low name wall meets the slatted double gate at the corner.",
+        "மூலையில் உள்ள பெயர்ப் பலகைச் சுவரை ஒட்டி இரட்டைக் கதவு அமைந்துள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-03",
@@ -27,7 +49,18 @@
     "example": {
       "floors": 3,
       "bhk": 3
-    }
+    },
+    "exterior": [
+      [
+        "A patterned central panel frames the windows. Horizontal bands run across both sides.",
+        "மையத்தில் அலங்காரப் பலகை ஜன்னல்களைச் சுற்றியுள்ளது. இருபுறமும் கிடைமட்டப் பட்டைகள் உள்ளன."
+      ],
+      ["Cream, burnt orange and brown", "கிரீம், அடர் ஆரஞ்சு, பழுப்பு"],
+      [
+        "A dark grille spans the frontage below the sign.",
+        "பெயர்ப் பலகைக்குக் கீழே முன்புறம் முழுவதும் கருப்பு கம்பி வாயில் உள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-04",
@@ -37,7 +70,18 @@
     "example": {
       "floors": 3,
       "bhk": 3
-    }
+    },
+    "exterior": [
+      [
+        "A white frame outlines the brown corner wall. The balconies step back behind it.",
+        "பழுப்பு நிற மூலைச் சுவரை வெள்ளைப் பட்டை சுற்றுகிறது. பால்கனிகள் அதற்குப் பின்னால் அமைந்துள்ளன."
+      ],
+      ["Warm brown, white and stone grey", "பழுப்பு, வெள்ளை, கல் சாம்பல்"],
+      [
+        "The gate repeats the horizontal lines of the balcony rails above.",
+        "மேலே உள்ள பால்கனி கைப்பிடிகளைப் போலவே வாயிலிலும் கிடைமட்டப் பட்டைகள் உள்ளன."
+      ]
+    ]
   },
   {
     "slug": "project-05",
@@ -47,7 +91,18 @@
     "example": {
       "floors": 2,
       "bhk": 2
-    }
+    },
+    "exterior": [
+      [
+        "A perforated screen runs beside the recessed balcony, opposite the projecting window frame.",
+        "உள்வாங்கிய பால்கனியின் ஓரத்தில் துளையிட்ட அலங்காரத் திரையும் மறுபுறம் நீட்டிய ஜன்னல் சட்டமும் உள்ளன."
+      ],
+      ["Dusty pink, grey and white", "மென்மையான இளஞ்சிவப்பு, சாம்பல், வெள்ளை"],
+      [
+        "The paved approach slopes up to a brown gate with a contrasting grey panel.",
+        "சற்றே உயர்ந்து செல்லும் பாதை சாம்பல் நிறப் பலகையுள்ள பழுப்பு வாயிலை அடைகிறது."
+      ]
+    ]
   },
   {
     "slug": "project-06",
@@ -57,7 +112,18 @@
     "example": {
       "floors": 2,
       "bhk": 4
-    }
+    },
+    "exterior": [
+      [
+        "A curved window bay rises under an arch, beside a balcony with decorative balusters.",
+        "வளைந்த ஜன்னலுக்கு மேலே வளைவு உள்ளது. அருகில் அலங்காரக் கைப்பிடிகளுடன் பால்கனி அமைந்துள்ளது."
+      ],
+      ["Ivory, coral and gold", "வெண்மை, பவள நிறம், தங்க நிறம்"],
+      [
+        "A black and gold gate echoes the arch above it.",
+        "கருப்பு மற்றும் தங்க நிற வாயிலின் வளைவு மேலுள்ள வளைவை ஒத்துள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-07",
@@ -67,7 +133,18 @@
     "example": {
       "floors": 4,
       "bhk": 2
-    }
+    },
+    "exterior": [
+      [
+        "Vertical window bays alternate with narrow coloured panels. A striped edge marks the corner.",
+        "செங்குத்தான ஜன்னல்களுக்கு இடையே வண்ணப் பட்டைகள் உள்ளன. மூலையில் கோடுகள் தென்படுகின்றன."
+      ],
+      ["White, turquoise and lime", "வெள்ளை, நீலப்பச்சை, இளம்பச்சை"],
+      [
+        "The upper façade projects over an open columned ground level.",
+        "மேல்பகுதி கீழே உள்ள திறந்த தூண் பகுதிக்கு மேல் நீண்டுள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-08",
@@ -77,7 +154,18 @@
     "example": {
       "floors": 2,
       "bhk": 3
-    }
+    },
+    "exterior": [
+      [
+        "A rounded window bay sits alongside a shaded balcony with a decorative railing.",
+        "வளைந்த ஜன்னல் பகுதிக்கு அருகில் அலங்காரக் கைப்பிடியுடன் நிழலான பால்கனி உள்ளது."
+      ],
+      ["White, terracotta and black", "வெள்ளை, செம்மண் நிறம், கருப்பு"],
+      [
+        "The curved gate is set between light pillars with terracotta caps.",
+        "செம்மண் நிற மூடிகளுள்ள வெளிர் தூண்களுக்கு இடையே வளைந்த வாயில் அமைந்துள்ளது."
+      ]
+    ]
   },
   {
     "slug": "project-09",
@@ -87,6 +175,17 @@
     "example": {
       "floors": 2,
       "bhk": 2
-    }
+    },
+    "exterior": [
+      [
+        "A central arch crowns a pair of tall windows. Small roof edges repeat across the front.",
+        "உயரமான இரு ஜன்னல்களுக்கு மேல் மைய வளைவும் முகப்பில் சிறிய கூரை விளிம்புகளும் உள்ளன."
+      ],
+      ["Sky blue, white and coral", "வான்நீலம், வெள்ளை, பவள நிறம்"],
+      [
+        "The open lower level sits behind blue columns with white bases.",
+        "வெள்ளை அடிப்பகுதி கொண்ட நீலத் தூண்களுக்குப் பின்னால் திறந்த பகுதி உள்ளது."
+      ]
+    ]
   }
 ]

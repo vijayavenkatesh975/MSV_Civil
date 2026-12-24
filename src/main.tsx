@@ -23,6 +23,10 @@ import {
   MessageCircle,
   Maximize2,
   Share2,
+  Layers,
+  BedDouble,
+  CalendarDays,
+  Ruler,
   House,
   Building2,
   DraftingCompass,
@@ -49,6 +53,11 @@ gsap.registerPlugin(ScrollTrigger);
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Entry = {
+  specifications?: { label: [string, string]; value: [string, string] }[];
+  milestones?: { date: string; title: [string, string] }[];
+  story?: [string, string];
+
+  exterior?: [string, string][];
   example?: { floors: number; bhk: number };
   images: string[];
   id?: string;
@@ -248,9 +257,10 @@ function App() {
         );
       gsap.utils.toArray<HTMLElement>("section figure").forEach((el) =>
         gsap.from(el, {
-          clipPath: "inset(0 0 100% 0)",
+          opacity: 0,
+          y: 22,
           duration: 0.75,
-          scrollTrigger: { trigger: el, start: "top 98%", once: true },
+          scrollTrigger: { trigger: el, start: "top 110%", once: true },
         }),
       );
 
@@ -279,18 +289,53 @@ function App() {
       lenis.destroy();
     };
   }, [key]);
+  const ambient = useRef<HTMLDivElement>(null);
+  const pointer = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const scroll = () => {
-      root.style.setProperty(
-        "--hue",
-        String([215, 355, 148][Math.floor(scrollY / 700) % 3]),
-      );
-      root.classList.toggle("down", scrollY > 45);
+    const header = document.querySelector("header")!;
+    const native = CSS.supports("animation-timeline: scroll(root block)");
+    const layers = ambient.current!.children;
+    let limit = 1,
+      last = -1;
+    function scroll() {
+      const y = Math.max(0, window.scrollY);
+      const phase = Math.floor(y / 180);
+      if (phase !== last) {
+        last = phase;
+        if (!reduced) {
+          root.style.setProperty("--wave", String(Math.sin(phase * 0.4)));
+          root.style.setProperty("--hue", String(220 + phase * 16));
+        }
+      }
+      if (root.classList.contains("down") !== y > 45)
+        root.classList.toggle("down", y > 45);
+      if (native) return;
+      const progress = Math.min(1, y / limit);
+      header.style.setProperty("--progress", String(progress));
+      if (!reduced)
+        for (let i = 0; i < 3; i++) {
+          const angle = (progress * 2 - i / 3) * Math.PI * 2;
+          (layers[i] as HTMLElement).style.opacity = String(
+            0.52 + 0.46 * Math.cos(angle),
+          );
+        }
+    }
+    function measure() {
+      limit = Math.max(1, root.scrollHeight - innerHeight);
+      scroll();
+    }
+    measure();
+    window.addEventListener("scroll", scroll, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", scroll);
     };
-    scroll();
-    window.addEventListener("scroll", scroll);
-    return () => window.removeEventListener("scroll", scroll);
-  }, []);
+  }, [pathname]);
+  function hidePointer() {
+    if (pointer.current) pointer.current.style.opacity = "0";
+  }
   const go = (d: number) => I((index + d + projects.length) % projects.length);
   const touch = useRef(0);
   const contact = (
@@ -311,6 +356,10 @@ function App() {
   );
   return (
     <div
+      onPointerLeave={hidePointer}
+      onPointerDown={(e) => {
+        if (e.pointerType !== "mouse") hidePointer();
+      }}
       onPointerMove={(e) => {
         if (!reduced && e.pointerType === "mouse") {
           const el = (e.target as HTMLElement).closest<HTMLElement>(".pill");
@@ -323,15 +372,26 @@ function App() {
               "px";
             el.onpointerleave = () => (el.style.translate = "");
           }
-          root.style.setProperty("--x", e.clientX + "px");
-          root.style.setProperty("--y", e.clientY + "px");
-          root.style.setProperty(
-            "--pan",
-            (e.clientX / innerWidth - 0.5) * 14 + "px",
-          );
+          if (pointer.current) {
+            pointer.current.style.opacity = "1";
+            pointer.current.style.transform =
+              "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
+          }
+          document
+            .querySelector<HTMLElement>(".scene")
+            ?.style.setProperty(
+              "--pan",
+              (e.clientX / innerWidth - 0.5) * 14 + "px",
+            );
         }
       }}
     >
+      <div aria-hidden="true" className="ambient" ref={ambient}>
+        <div />
+        <div />
+        <div />
+      </div>
+      <div aria-hidden="true" className="pointer-light" ref={pointer} />
       <header className={open || pathname !== "/" ? "solid" : ""}>
         <Link className="brand" to="/#home">
           <svg width="39" height="40" viewBox="0 0 40 40" fill="currentColor">
@@ -562,6 +622,10 @@ function App() {
                   <div className="grid md:grid-cols-3 gap-4 reveal">
                     {(c.services as string[][]).map((s, i) => {
                       const Icon = [
+                        Layers,
+                        BedDouble,
+                        CalendarDays,
+                        Ruler,
                         House,
                         Building2,
                         DraftingCompass,
@@ -632,6 +696,56 @@ function App() {
                       "MSV Construction நிறுவனத்தில் நீங்கள் பொறியாளருடன் நேரடியாகப் பணியாற்றலாம். உங்கள் எண்ணங்களை AutoCAD வரைபடமாக மாற்றி, அறைகளில் வெளிச்சமும் காற்றோட்டமும் கிடைப்பதை ஆராய்ந்து, அடித்தளம் முதல் ஒப்படைப்பு வரை பணிகளை மேற்பார்வையிடுகிறார்.",
                     )}
                   </p>
+                  <div className="agreement reveal">
+                    <small>{t("Project agreement", "கட்டுமான ஒப்பந்தம்")}</small>
+                    <h3>
+                      {t(
+                        "A clear plan for on-time handover",
+                        "குறித்த நேரத்தில் ஒப்படைக்கத் தெளிவான திட்டம்",
+                      )}
+                    </h3>
+                    <p>
+                      {t(
+                        "With " +
+                          c.experience +
+                          "+ years of experience, our engineer works with you to set a realistic handover date. Our goal is to finish on time and flag anything that could affect your move-in plans early.",
+                        "கட்டுமானத் துறையில் " +
+                          c.experience +
+                          " ஆண்டுகளுக்கும் மேலான அனுபவமுள்ள எங்கள் பொறியாளர் உங்களுடன் கலந்தாலோசித்து ஒப்படைப்பு தேதியைத் திட்டமிடுகிறார். குறித்த நேரத்தில் பணிகளை முடிப்பதும், குடியேறும் தேதியைப் பாதிக்கக்கூடிய சிக்கல்களை முன்கூட்டியே தெரிவிப்பதும் எங்கள் நோக்கம்.",
+                      )}
+                    </p>
+                    <ol>
+                      {[
+                        [
+                          t("Before work begins", "பணி தொடங்கும் முன்"),
+                          t(
+                            "Agree on the drawings, materials, costs and payment stages in writing.",
+                            "வரைபடங்கள், பொருட்கள், செலவு மற்றும் தவணைகளை எழுத்துப்பூர்வமாக உறுதி செய்யுங்கள்.",
+                          ),
+                        ],
+                        [
+                          t("During construction", "கட்டுமானத்தின்போது"),
+                          t(
+                            "Set dates for the foundation, structure and finishes. Review any change to cost or timing before approving extra work.",
+                            "அடித்தளம், கட்டமைப்பு, இறுதிப் பணிகளுக்குத் தேதிகளை நிர்ணயிக்கவும். கூடுதல் பணிக்கு ஒப்புதல் அளிக்கும் முன் செலவு மற்றும் கால மாற்றங்களைப் பரிசீலிக்கவும்.",
+                          ),
+                        ],
+                        [
+                          t("Before handover", "ஒப்படைக்கும் முன்"),
+                          t(
+                            "Walk through the building together, list any remaining work and agree when it will be finished.",
+                            "கட்டிடத்தை ஒன்றாகப் பார்வையிட்டு மீதமுள்ள பணிகளைப் பட்டியலிட்டு அவற்றை முடிக்கும் தேதியை உறுதி செய்யுங்கள்.",
+                          ),
+                        ],
+                      ].map(([title, body], i) => (
+                        <li key={title}>
+                          <small>{num(i + 1)}</small>
+                          <strong>{title}</strong>
+                          {body}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </section>
               </>
             ) : project ? (
@@ -641,6 +755,38 @@ function App() {
                   {t("Projects", "திட்டங்கள்")}
                 </Link>
                 <h2>{project.name}</h2>
+                {project.exterior && (
+                  <div className="study">
+                    <button
+                      onClick={() => {
+                        Z(0);
+                        dialog.current?.showModal();
+                      }}
+                    >
+                      <img src={project.images[0]} alt={project.name} />
+                      <Maximize2 />
+                    </button>
+                    <div>
+                      <small>{t("Exterior details", "வெளிப்புற விவரங்கள்")}</small>
+                      <dl>
+                        {project.exterior.map((pair, i) => (
+                          <div key={i}>
+                            <dt>
+                              {
+                                [
+                                  t("Façade", "முகப்பு"),
+                                  t("Colour palette", "வண்ணங்கள்"),
+                                  t("Street level", "தெருவிலிருந்து தோற்றம்"),
+                                ][i]
+                              }
+                            </dt>
+                            <dd>{pair[lang]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+                )}
                 {project.example && !project.bhk && !project.floors && (
                   <div className="spec">
                     <small>
@@ -649,8 +795,10 @@ function App() {
                         "மாதிரி விவரங்கள் · இன்னும் உறுதி செய்யப்படவில்லை",
                       )}
                     </small>
-                    <strong>
-                      {project.example.floors} {t("floors", "தளங்கள்")}　/　
+                    <strong className="facts">
+                      <Layers aria-hidden />
+                      {project.example.floors} {t("floors", "தளங்கள்")}
+                      <BedDouble aria-hidden />
                       {project.example.bhk} BHK
                     </strong>
                   </div>
@@ -680,7 +828,17 @@ function App() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                <p>{project.description}</p>
+                <p>{project.story?.[lang] || project.description}</p>
+                {project.specifications?.map(
+                  ({ label, value }) =>
+                    value?.[lang] && (
+                      <div className="facts" key={label[0]}>
+                        <Ruler />
+                        {label[lang]} · {value[lang]}
+                      </div>
+                    ),
+                )}
+
                 <div className="flex gap-3 flex-wrap">
                   <Link
                     className="pill"
@@ -707,6 +865,66 @@ function App() {
                     {shared ? t("Copied", "நகலெடுத்தது") : t("Share", "பகிர்")}
                   </button>
                 </div>
+                <details
+                  className="journey"
+                  open={!!project.milestones?.length}
+                >
+                  <summary>
+                    <CalendarDays />
+                    {project.milestones?.length
+                      ? t("Project timeline", "திட்டக் காலவரிசை")
+                      : t(
+                          "Planning a similar building? Explore the typical stages",
+                          "இதேபோன்ற கட்டிடம் கட்ட வேண்டுமா? பொதுவான கட்டங்களைப் பாருங்கள்",
+                        )}
+                  </summary>
+                  <ol>
+                    {project.milestones?.length
+                      ? project.milestones.map((m) => (
+                          <li key={m.date + m.title[0]}>
+                            <small>{m.date}</small>
+                            {m.title[lang]}
+                          </li>
+                        ))
+                      : steps.map((stage, i) => (
+                          <li key={i}>
+                            <small>{num(i + 1)}</small>
+                            <b>{stage[lang]}</b>
+                            <div>{stage[lang + 2]}</div>
+                          </li>
+                        ))}
+                  </ol>
+                </details>
+                {projects.length > 1 && (
+                  <div className="switcher">
+                    {[-1, 1].map((dir) => {
+                      const other =
+                        projects[
+                          (projects.indexOf(project) + dir + projects.length) %
+                            projects.length
+                        ];
+                      return (
+                        <Link key={dir} to={"/projects/" + other.slug}>
+                          {dir < 0 && <ArrowLeft />}
+                          <img
+                            loading="lazy"
+                            src={other.small || other.images[0]}
+                            alt=""
+                          />
+                          <span>
+                            <small>
+                              {dir < 0
+                                ? t("Previous", "முந்தையது")
+                                : t("Next", "அடுத்தது")}
+                            </small>
+                            {other.name}
+                          </span>
+                          {dir > 0 && <ArrowRight />}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             ) : (
               <section className="detail">
@@ -714,7 +932,8 @@ function App() {
                 <Link to="/">← {c.brand}</Link>
               </section>
             )}
-            {(project || pathname === "/") && (
+            {((project && (!project.exterior || project.images.length > 1)) ||
+              pathname === "/") && (
               <section id="gallery">
                 <h2>{t("Photo gallery", "புகைப்படங்கள்")}</h2>
                 {gallery.map((p) => (

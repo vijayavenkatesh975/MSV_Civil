@@ -23,7 +23,18 @@ try {
   p.setDefaultTimeout(4000);
   await p.goto("http://127.0.0.1:4173");
   await p.waitForTimeout(1800);
+  await p.mouse.move(320, 460);
   await p.screenshot({ path: "preview.png" });
+  assert(
+    !(
+      await p.locator("html").evaluate((el) => getComputedStyle(el).cursor)
+    ).includes("url"),
+  );
+  const gradient = () =>
+    p
+      .locator("header")
+      .evaluate((el) => getComputedStyle(el, "::after").backgroundImage);
+  const start = await gradient();
   const session = await p.context().newCDPSession(p);
   for (const [type, x] of [
     ["touchStart", 800],
@@ -39,6 +50,7 @@ try {
   await p.click("[aria-label=Next]");
   await p.click(".intro a");
   await p.waitForTimeout(1500);
+  assert.notEqual(await gradient(), start);
   const box = await p.locator("#projects .swiper").boundingBox();
   await p.mouse.move(box.x + 650, box.y + 150);
   await p.mouse.down();
@@ -64,7 +76,7 @@ try {
     }
   }
   await p.click(".rail a:last-child");
-  await p.click("#gallery button");
+  await p.click(".study button");
   await p.keyboard.press("ArrowRight");
   await p.keyboard.press("Escape");
   await p.click("header .brand");
@@ -109,6 +121,13 @@ try {
       await p.locator('a[href^="tel:"],a[href*="wa.me"]').count(),
       0,
     );
+    assert.equal(await p.locator(".study dd").count(), 3);
+    await p.click(".study button");
+    await p.waitForSelector("dialog[open]");
+    await p.keyboard.press("Escape");
+    await p.click(".journey summary");
+    assert.equal(await p.locator(".journey li:visible").count(), 7);
+    assert.equal(await p.locator(".switcher a").count(), 2);
     await p.click(".detail a.pill");
     await p.waitForSelector("#contact");
     const chat = new URL(
