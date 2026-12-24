@@ -1046,43 +1046,28 @@ main section.wash:before {
 .ambient {
   overflow: hidden;
   contain: strict;
-  --intensity: 0.37;
+
+  --pair-one: #071938 8%, #310914 92%;
+  --pair-two: #03292d 8%, #20113b 92%;
+  --pair-three: #310e25 8%, #062437 92%;
 }
 [data-theme="light"] .ambient {
-  --intensity: 0.2;
+  --pair-one: #dbeaff 8%, #ffe3e7 92%;
+  --pair-two: #d2f4ed 8%, #eee2ff 92%;
+  --pair-three: #fbe0ee 8%, #d6effc 92%;
 }
 .ambient > div {
   position: absolute;
-  width: clamp(460px, 85vw, 1450px);
-  height: 96lvh;
-  opacity: 0.48;
-  background: radial-gradient(
-    ellipse closest-side,
-    rgb(var(--rgb) / var(--intensity)),
-    rgb(var(--edge) / calc(var(--intensity) * 0.46)) 45%,
-    transparent 100%
-  );
-}
-.ambient > div:first-child {
-  --rgb: 31 78 246;
-  --edge: 109 48 225;
-  left: -28%;
-  top: -23%;
-  opacity: 0.98;
+  inset: 0;
+  background: linear-gradient(100deg, var(--pair-one));
 }
 .ambient > div:nth-child(2) {
-  --rgb: 0 191 137;
-  --edge: 0 168 228;
-  right: -32%;
-  top: 0;
-  opacity: 0.22;
+  opacity: 0;
+  background: linear-gradient(100deg, var(--pair-two));
 }
 .ambient > div:nth-child(3) {
-  --rgb: 235 25 74;
-  --edge: 205 35 147;
-  bottom: -29%;
-  left: 6%;
-  opacity: 0.55;
+  opacity: 0;
+  background: linear-gradient(100deg, var(--pair-three));
 }
 .pointer-light {
   inset: -250px auto auto -335px;
@@ -1091,26 +1076,8 @@ main section.wash:before {
   opacity: 0;
   transition: opacity 0.25s;
   background:
-    radial-gradient(ellipse 270px 225px at 35% 50%, var(--pool-a), transparent),
-    radial-gradient(ellipse 245px 190px at 64% 58%, var(--pool-b), transparent);
-}
-@keyframes spectrumFade {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(15%, 21%, 0);
-  }
-  0%,
-  50%,
-  100% {
-    opacity: 1;
-  }
-  25%,
-  75% {
-    opacity: 0.13;
-  }
+    radial-gradient(ellipse 325px 245px at 35% 50%, var(--pool-a), transparent),
+    radial-gradient(ellipse 305px 240px at 64% 58%, var(--pool-b), transparent);
 }
 @keyframes readingProgress {
   from {
@@ -1126,8 +1093,8 @@ main section.wash:before {
     animation-timeline: scroll(root block);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .ambient > div {
-      animation: spectrumFade linear both;
+    .ambient > div:not(:first-child) {
+      animation: linear both;
       animation-timeline: scroll(root block);
     }
     .ambient > div:nth-child(2) {
@@ -1139,22 +1106,6 @@ main section.wash:before {
   }
 }
 @media (max-width: 760px) {
-  .ambient > div {
-    height: 76lvh;
-    width: 125vw;
-  }
-  .ambient > div:first-child {
-    left: -50%;
-    top: -10%;
-  }
-  .ambient > div:nth-child(2) {
-    right: -62%;
-    top: 18%;
-  }
-  .ambient > div:nth-child(3) {
-    left: -30%;
-    bottom: -18%;
-  }
   .down header,
   header.solid,
   [data-theme="light"] header,
@@ -1172,39 +1123,24 @@ main section.wash:before {
 }
 @keyframes emeraldFade {
   0%,
+  50%,
   100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-16%, 15%, 0);
-  }
-  0%,
-  42%,
-  92%,
-  100% {
-    opacity: 0.12;
+    opacity: 0;
   }
   17%,
-  67% {
+  33%,
+  67%,
+  83% {
     opacity: 1;
   }
 }
 @keyframes rubyFade {
   0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(12%, -14%, 0);
-  }
-  0%,
+  17%,
   50%,
+  67%,
   100% {
-    opacity: 0.5;
-  }
-  8%,
-  58% {
-    opacity: 0.12;
+    opacity: 0;
   }
   33%,
   83% {

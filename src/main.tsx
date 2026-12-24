@@ -312,13 +312,15 @@ function App() {
       if (native) return;
       const progress = Math.min(1, y / limit);
       header.style.setProperty("--progress", String(progress));
-      if (!reduced)
-        for (let i = 0; i < 3; i++) {
-          const angle = (progress * 2 - i / 3) * Math.PI * 2;
-          (layers[i] as HTMLElement).style.opacity = String(
-            0.52 + 0.46 * Math.cos(angle),
-          );
-        }
+      if (!reduced) {
+        const cycle = (progress * 6) % 3;
+        (layers[1] as HTMLElement).style.opacity = String(
+          Math.min(1, cycle, 3 - cycle),
+        );
+        (layers[2] as HTMLElement).style.opacity = String(
+          Math.max(0, 1 - Math.abs(cycle - 2)),
+        );
+      }
     }
     function measure() {
       limit = Math.max(1, root.scrollHeight - innerHeight);
@@ -373,7 +375,7 @@ function App() {
             el.onpointerleave = () => (el.style.translate = "");
           }
           if (pointer.current) {
-            pointer.current.style.opacity = "1";
+            pointer.current.style.opacity = "0.38";
             pointer.current.style.transform =
               "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
           }
