@@ -48,6 +48,9 @@ body {
     500 16px/1.55 "Manrope Variable",
     sans-serif;
 }
+html {
+  scroll-padding-top: 108px;
+}
 body,
 header,
 section,
@@ -126,7 +129,7 @@ nav {
 nav a {
   position: relative;
 }
-.active:after {
+nav .active:after {
   content: "";
   height: 2px;
   background: var(--accent);

@@ -142,6 +142,7 @@ try {
     await p.waitForSelector(".detail");
     assert.equal(await p.locator(".detail p:visible").count(), 0);
     assert.equal(await p.locator(".spec").count(), 1);
+    assert((await p.locator(".feature-card").count()) >= 3);
     assert.equal(
       await p.locator('.build-caption a[href*="wa.me/919380614590"]').count(),
       1,
@@ -176,49 +177,43 @@ try {
       [...a.images, a.small],
     );
   }
-  for (const [i, v] of ["K & P", "Chennai", "Home"].entries())
-    await p.locator("input").nth(i).fill(v);
-  await p.click("form button");
-  assert(
-    new URL(await p.evaluate(() => window.previewUrl)).searchParams
-      .get("text")
-      .includes("K & P"),
-  );
+  await p.locator("input").nth(0).fill("K & P");
+  await p.locator("input").nth(1).fill("Chennai");
+  await p.locator("input").nth(2).fill("40");
+  await p.locator("input").nth(3).fill("30");
+  await p.waitForSelector(".integrated-plot .plot");
+  await p.locator("textarea").fill("Garden space preferred");
+  await p.click('form button[type="submit"]');
+  const fullUrl = new URL(await p.evaluate(() => window.previewUrl));
+  assert(fullUrl.searchParams.get("text").includes("K & P"));
+  assert(fullUrl.searchParams.get("text").includes("Srinivasan"));
   await p.click(".planning-link");
   await p.waitForSelector(".planning-form");
   assert.equal(await p.locator("input:required").count(), 2);
-  assert.equal(await p.locator("input").count(), 11);
-  const details = [
-    "A & B",
-    "Madurai",
-    "45 ft",
-    "30 ft",
-    "East",
-    "G+1",
-    "3 BHK",
-    "Office",
-    "2 cars",
-    "North kitchen",
-    "Study & balcony",
-  ];
-  for (let i = 0; i < 2; i++) await p.locator("input").nth(i).fill(details[i]);
-  await p.click("form button");
+  await p.locator("input").nth(0).fill("A & B");
+  await p.locator("input").nth(1).fill("Madurai");
+  await p.click('form button[type="submit"]');
   const planned = async () =>
     new URL(await p.evaluate(() => window.previewUrl));
   assert.equal((await planned()).pathname, "/919380614590");
-  assert.equal(
-    (await planned()).searchParams.get("text").split("\n").length,
-    3,
-  );
-  for (let i = 2; i < 11; i++) await p.locator("input").nth(i).fill(details[i]);
-  await p.click("form button");
-  for (const value of details)
+  assert((await planned()).searchParams.get("text").includes("Madurai"));
+  await p.locator(".planning-form select").nth(0).selectOption("1,200 sq. ft. — Half ground");
+  await p.locator(".planning-form select").nth(1).selectOption("East");
+  await p.locator(".planning-form select").nth(3).selectOption("Duplex house");
+  await p.locator(".planning-form select").nth(4).selectOption("Ground + 1 floor (G+1)");
+  await p.locator(".planning-form select").nth(5).selectOption("3 BHK");
+  await p.locator(".planning-form select").nth(10).selectOption("Vastu-based planning preferred");
+  await p.locator(".room-chips button").first().click();
+  await p.locator("textarea").fill("Study & balcony");
+  await p.click('form button[type="submit"]');
+  for (const value of ["A & B", "Madurai", "East", "3 BHK", "Study & balcony"])
     assert((await planned()).searchParams.get("text").includes(value));
   await p.click("text=தமிழ்");
-  await p.click("form button");
+  await p.click('form button[type="submit"]');
   assert((await planned()).searchParams.get("text").includes("வாஸ்து"));
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
   await p.goto("http://127.0.0.1:4173/");
+  assert((await p.locator("#about").innerText()).includes("Srinivasan"));
   await p.click(".remote-plan a");
   await p.waitForSelector(".planning-form");
   await p.goto("http://127.0.0.1:4173/missing");

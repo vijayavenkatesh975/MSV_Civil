@@ -4,6 +4,7 @@ import {
   useSaved,
   title,
   specs,
+  projectFeatures,
   summary,
   share,
   enabled,
@@ -49,6 +50,9 @@ import {
   HardHat,
   Hammer,
   Calculator,
+  Car,
+  ArrowUpDown,
+  TrendingUp,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "lenis/dist/lenis.css";
@@ -214,25 +218,25 @@ function App() {
   const inquiry =
     mode === 4
       ? t(
-          "Please call me back if available. This is a request only.",
-          "வாய்ப்பு இருக்கும்போது என்னை அழைக்கவும். இது கோரிக்கை மட்டுமே.",
+          "Hello Srinivasan Sir, please call me back when available to discuss my project with MSV Construction. (Callback request)",
+          "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction திட்டம் குறித்து பேச வாய்ப்பு இருக்கும்போது என்னை அழைக்கவும். (அழைப்புக் கோரிக்கை)",
         )
       : mode > 1
         ? modes[mode][lang]
         : planning
           ? t(
-              "Hello MSV Construction, I need architectural drawings or a 2D floor plan only. Could we discuss this online?",
-              "வணக்கம் MSV Construction, எனக்கு கட்டிட வரைபடம் அல்லது 2D தள வரைபடம் மட்டும் தேவை. இணையவழியில் இது குறித்துப் பேசலாமா?",
+              "Hello Srinivasan Sir, I would like to enquire about online floor planning and architectural drawings through MSV Construction.",
+              "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction மூலம் இணையவழி தள வரைபடம் மற்றும் கட்டிட வடிவமைப்பு குறித்து விசாரிக்க விரும்புகிறேன்.",
             )
           : t(
-              "Hello MSV Construction, I would like to discuss a construction project. When would be a good time to speak by phone?",
-              "வணக்கம் MSV Construction, கட்டுமானப் பணி பற்றிப் பேச விரும்புகிறேன். எப்போது தொலைபேசியில் பேசலாம்?",
+              "Hello Srinivasan Sir, I would like to enquire about building construction through MSV Construction.",
+              "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction மூலம் கட்டிட கட்டுமானம் குறித்து விசாரிக்க விரும்புகிறேன்.",
             ) +
             (selected
               ? "\n" +
                 t(
-                  "I liked this project and would like to discuss a similar build",
-                  "இதே போன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்",
+                  "Reference Project",
+                  "மாதிரித் திட்டம்",
                 ) +
                 " – " +
                 summary(selected, lang)
@@ -682,16 +686,21 @@ function App() {
                     <h2>{t("What do you need?", "உங்களுக்கு என்ன தேவை?")}</h2>
                     <Selector l={lang} />
                     <div className="trust">
-                      <strong>
-                        {t(
-                          "Plan directly with your engineer",
-                          "பொறியாளருடன் நேரடியாகத் திட்டமிடுங்கள்",
-                        )}
-                      </strong>
+                      <div>
+                        <strong>
+                          {t(
+                            "Plan directly with Srinivasan",
+                            "பொறியாளர் ஸ்ரீனிவாசனுடன் நேரடியாகத் திட்டமிடுங்கள்",
+                          )}
+                        </strong>
+                        <small className="engineer-badge">
+                          {c.role?.[lang] || t("Civil Engineer | MSV Construction", "கட்டிடப் பொறியாளர் | MSV Construction")}
+                        </small>
+                      </div>
                       <p>
                         {t(
-                          "Explore nine completed buildings, then discuss your site and layout with the engineer. Check local construction availability by location. Remote drawings are available separately.",
-                          "முடிக்கப்பட்ட ஒன்பது கட்டிடங்களைப் பார்த்து உங்கள் மனை மற்றும் அறை அமைப்பைப் பொறியாளருடன் பேசுங்கள். உங்கள் பகுதியில் கட்டுமானச் சேவை உள்ளதா எனக் கேளுங்கள். வரைபடங்களை மட்டும் இணையவழியில் பெறலாம்.",
+                          "Explore nine completed buildings, then discuss your site and layout directly with Srinivasan. Check local construction availability by location. Remote floor plans are available separately.",
+                          "முடிக்கப்பட்ட ஒன்பது கட்டிடங்களைப் பார்த்து உங்கள் மனை மற்றும் அறை அமைப்பைப் பொறியாளர் ஸ்ரீனிவாசனுடன் நேரடியாகப் பேசுங்கள். உங்கள் பகுதியில் கட்டுமானச் சேவை உள்ளதா எனக் கேளுங்கள். இணையவழி வரைபடங்களைத் தனியாகப் பெறலாம்.",
                         )}
                       </p>
                       <Link to="/contact-card">
@@ -936,6 +945,15 @@ function App() {
                           "சுயாதீன கட்டிடப் பொறியாளர்",
                         )}
                     </h2>
+                    {c.name && (
+                      <div className="engineer-role">
+                        {c.role?.[lang] ||
+                          t(
+                            "Civil Engineer | MSV Construction",
+                            "கட்டிடப் பொறியாளர் | MSV Construction",
+                          )}
+                      </div>
+                    )}
                     {c.photo && <img width="320" src={c.photo} alt={c.name} />}
                     {[
                       c.qualifications,
@@ -951,8 +969,8 @@ function App() {
                     )}
                     <p>
                       {t(
-                        "At MSV Construction, you work directly with an independent engineer. He turns your ideas into an AutoCAD plan, checks how light and air move through the rooms, and follows the work on site from the first foundation to the final handover.",
-                        "MSV Construction நிறுவனத்தில் நீங்கள் பொறியாளருடன் நேரடியாகப் பணியாற்றலாம். உங்கள் எண்ணங்களை AutoCAD வரைபடமாக மாற்றி, அறைகளில் வெளிச்சமும் காற்றோட்டமும் கிடைப்பதை ஆராய்ந்து, அடித்தளம் முதல் ஒப்படைப்பு வரை பணிகளை மேற்பார்வையிடுகிறார்.",
+                        "At MSV Construction, you work directly with Civil Engineer Srinivasan. He turns your ideas into an AutoCAD plan, reviews natural light and ventilation across rooms, and oversees construction on site from foundation to final handover.",
+                        "MSV Construction நிறுவனத்தில் நீங்கள் கட்டிடப் பொறியாளர் ஸ்ரீனிவாசனுடன் நேரடியாகப் பணியாற்றலாம். உங்கள் எண்ணங்களை AutoCAD வரைபடமாக மாற்றி, அறைகளில் வெளிச்சமும் காற்றோட்டமும் கிடைப்பதை ஆராய்ந்து, அடித்தளம் முதல் ஒப்படைப்பு வரை பணிகளை மேற்பார்வையிடுகிறார்.",
                       )}
                     </p>
                     <div className="agreement reveal">
@@ -1023,10 +1041,10 @@ function App() {
                       }}
                       chat={wa(
                         t(
-                          "Hello, I would like to discuss a similar building.",
-                          "வணக்கம், இதேபோன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்.",
+                          "Hello Srinivasan Sir, I would like to discuss a similar building through MSV Construction.",
+                          "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction மூலம் இதேபோன்ற கட்டிடம் குறித்து பேச விரும்புகிறேன்.",
                         ) +
-                          " " +
+                          "\n" +
                           summary(project, lang),
                       )}
                     />
@@ -1037,6 +1055,36 @@ function App() {
                       {t("Projects", "திட்டங்கள்")}
                     </Link>
                     <h2>{title(project, lang)}</h2>
+                    <div className="spec">
+                      <small>
+                        {t("Main Project Features", "முக்கிய திட்ட அம்சங்கள்")}
+                      </small>
+                      <div className="feature-grid">
+                        {projectFeatures(project, lang).map((feat) => {
+                          const IconMap: Record<string, React.ComponentType> = {
+                            type: Building2,
+                            bhk: BedDouble,
+                            area: Ruler,
+                            floors: Layers,
+                            terrace: Sun,
+                            parking: Car,
+                            lift: ArrowUpDown,
+                            duplex: House,
+                            stairs: TrendingUp,
+                          };
+                          const Icon = IconMap[feat.id] || Ruler;
+                          return (
+                            <div className="feature-card" key={feat.id}>
+                              <Icon />
+                              <div>
+                                <span>{feat.label}</span>
+                                <strong>{feat.value}</strong>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                     {project.exterior && (
                       <div className="study" key={project.slug}>
                         <button
@@ -1086,7 +1134,6 @@ function App() {
                         </div>
                       </div>
                     )}
-                    <div className="spec">{specs(project, lang)}</div>{" "}
                     <p>{project.story?.[lang] || project.description}</p>
                     {project.specifications?.map(
                       ({ label, value }) =>
@@ -1108,6 +1155,22 @@ function App() {
                         )}
                         <ArrowUpRight />
                       </Link>
+                      <a
+                        className="pill glass"
+                        href={wa(
+                          t(
+                            "Hello Srinivasan Sir, I would like to discuss a building similar to this completed project:",
+                            "வணக்கம் ஸ்ரீனிவாசன் சார், இந்த முடிக்கப்பட்ட திட்டத்தைப் போன்ற கட்டிடம் குறித்துப் பேச விரும்புகிறேன்:",
+                          ) +
+                            "\n" +
+                            summary(project, lang),
+                        )}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <MessageCircle />
+                        {t("Enquire on WhatsApp", "WhatsApp இல் விசாரிக்க")}
+                      </a>
                       <button
                         className="pill glass"
                         onClick={async () => {
@@ -1368,10 +1431,20 @@ function App() {
                   </Link>
                 )}
                 <h2>{t("Discuss your project", "உங்கள் திட்டம் பற்றி பேசலாம்")}</h2>
+                {c.name && (
+                  <div className="engineer-role">
+                    <strong>{c.name}</strong> ·{" "}
+                    {c.role?.[lang] ||
+                      t(
+                        "Civil Engineer | MSV Construction",
+                        "கட்டிடப் பொறியாளர் | MSV Construction",
+                      )}
+                  </div>
+                )}
                 <p>
                   {t(
-                    "Personal consultations are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
-                    "அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும். தொலைபேசியில் பேசிய பிறகே நேரில் சந்திக்க நேரம் ஏற்பாடு செய்யப்படும்.",
+                    "Personal consultations with Srinivasan are available by prior arrangement. Contact our engineer to discuss your requirements and arrange a meeting. Tamil is preferred.",
+                    "ஸ்ரீனிவாசனுடன் நேரடி ஆலோசனை முன்கூட்டியே அழைத்து நேரம் ஒதுக்கிய பின்னரே வழங்கப்படும். அழைக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.",
                   )}
                 </p>
                 <div className="channels flex gap-6 flex-wrap">
@@ -1392,10 +1465,12 @@ function App() {
             )}
             <React.Suspense fallback={null}>
               <Enquiry
-                key={mode}
+                key={mode + (selected?.slug || "")}
                 mode={mode}
                 planning={planning}
                 t={t}
+                lang={lang}
+                selected={selected}
                 inquiry={inquiry}
                 wa={wa}
               />
@@ -1431,7 +1506,19 @@ function App() {
           {t("Portfolio PDF", "திட்டங்கள் PDF")} ↓
         </a>
       </div>
-      <footer>{contact}</footer>
+      <footer>
+        {c.name && (
+          <span className="footer-id">
+            <strong>{c.name}</strong> ·{" "}
+            {c.role?.[lang] ||
+              t(
+                "Civil Engineer | MSV Construction",
+                "கட்டிடப் பொறியாளர் | MSV Construction",
+              )}
+          </span>
+        )}
+        {contact}
+      </footer>
     </div>
   );
 }

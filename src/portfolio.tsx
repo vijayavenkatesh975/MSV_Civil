@@ -3,11 +3,15 @@ import { Link } from "react-router-dom";
 import { Heart, Share2, MessageCircle, ArrowUpRight } from "lucide-react";
 import records from "./projects.json";
 import c from "./company.json";
+
 export type Item = (typeof records)[number];
 export type Translate = (en: string, ta: string) => string;
+
 export const whatsapp = (msg: string) =>
   "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent(msg);
+
 export const title = (p: Item, l: number) => (l ? p.ta : p.title);
+
 export function specs(p: Item, l: number) {
   const t: Translate = (a, b) => (l ? b : a);
   return [
@@ -33,10 +37,96 @@ export function specs(p: Item, l: number) {
     .filter(Boolean)
     .join(" · ");
 }
+
+export type FeatureCard = {
+  id: string;
+  label: string;
+  value: string;
+};
+
+export function projectFeatures(p: Item, l: number): FeatureCard[] {
+  const t: Translate = (a, b) => (l ? b : a);
+  const items: FeatureCard[] = [];
+
+  if (p.category?.[l] || p.buildingType) {
+    items.push({
+      id: "type",
+      label: t("Building type", "கட்டிட வகை"),
+      value: p.category?.[l] || p.buildingType || "",
+    });
+  }
+  if (p.bhk) {
+    items.push({
+      id: "bhk",
+      label: t("Configuration", "அறை அமைப்பு"),
+      value: p.bhk + " BHK",
+    });
+  }
+  if (p.squareFeet) {
+    items.push({
+      id: "area",
+      label: p.areaKind === "land" ? t("Land area", "நிலப் பரப்பு") : t("Area", "பரப்பளவு"),
+      value:
+        p.squareFeet.toLocaleString("en-IN") +
+        t(" sq. ft.", " சதுர அடி") +
+        (p.areaKind === "land" ? t(" (half ground)", " (அரை கிரவுண்ட்)") : ""),
+    });
+  }
+  if (p.floors) {
+    items.push({
+      id: "floors",
+      label: t("Floor count", "தளங்கள்"),
+      value:
+        p.floors +
+        t(
+          p.floors === 1 ? " Floor" : " Floors",
+          p.floors === 1 ? " தளம்" : " தளங்கள்",
+        ),
+    });
+  }
+  if (p.terrace) {
+    items.push({
+      id: "terrace",
+      label: t("Terrace", "மொட்டை மாடி"),
+      value: t("Available", "உள்ளது"),
+    });
+  }
+  if (p.parking) {
+    items.push({
+      id: "parking",
+      label: t("Parking", "வாகன நிறுத்தம்"),
+      value: t("Full ground floor", "தரைத் தளம் முழுவதும்"),
+    });
+  }
+  if (p.liftAvailable) {
+    items.push({
+      id: "lift",
+      label: t("Lift", "மின்தூக்கி"),
+      value: t("Available", "உள்ளது"),
+    });
+  }
+  if (p.duplex) {
+    items.push({
+      id: "duplex",
+      label: t("Duplex", "டூப்ளெக்ஸ்"),
+      value: t("Duplex layout", "டூப்ளெக்ஸ் அமைப்பு"),
+    });
+  }
+  if (p.internalStairs) {
+    items.push({
+      id: "stairs",
+      label: t("Internal staircase", "உள்புறப் படிக்கட்டு"),
+      value: t("Available", "உள்ளது"),
+    });
+  }
+  return items;
+}
+
 export const summary = (p: Item, l: number) =>
   [title(p, l), specs(p, l), location.origin + "/projects/" + p.slug].join(
     "\n",
   );
+
 export async function share(label: string, url: string) {
   try {
     if (navigator.share) {
@@ -53,6 +143,7 @@ export async function share(label: string, url: string) {
     prompt(label, url);
   }
 }
+
 export function useSaved() {
   const [ids, set] = useState<string[]>(() => {
     try {
@@ -75,6 +166,7 @@ export function useSaved() {
     },
   };
 }
+
 export function Actions({
   p,
   l,
@@ -115,8 +207,8 @@ export function Actions({
         aria-label="WhatsApp"
         href={whatsapp(
           t(
-            "I would like to build something similar. Can we discuss it?",
-            "இதே போன்ற கட்டிடம் கட்ட விரும்புகிறேன். பேசலாமா?",
+            "Hello Srinivasan Sir, I would like to build something similar through MSV Construction. Can we discuss it?",
+            "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction மூலம் இதே போன்ற கட்டிடம் கட்ட விரும்புகிறேன். இது குறித்து பேசலாமா?",
           ) +
             "\n" +
             summary(p, l),
@@ -127,6 +219,7 @@ export function Actions({
     </div>
   );
 }
+
 export const modes = [
   ["Full construction", "முழுக் கட்டுமானம்"],
   c.onlinePlanning,
@@ -135,6 +228,7 @@ export const modes = [
   ["Request a callback", "திரும்ப அழைக்கக் கோரவும்"],
 ];
 export const enabled = [true, true, c.renovation, c.consultation, true];
+
 export function Selector({ l }: { l: number }) {
   const visible = modes
     .map((pair, i) => ({ pair, i }))

@@ -3,22 +3,22 @@ import { ArrowDown, RotateCcw, MessageCircle } from "lucide-react";
 import "./construction.css";
 
 const labels = [
-  ["Land preparation", "மனை தயாரிப்பு"],
-  ["Excavation", "மண் அகழ்வு"],
-  ["Steel reinforcement", "கம்பி அமைப்பு"],
-  ["Foundation & plinth", "அடித்தளம் மற்றும் மேடை"],
-  ["Columns", "தூண்கள்"],
-  ["Beams & slabs", "உத்திரங்கள் மற்றும் தளங்கள்"],
-  ["Rising floors", "மேல்தளங்கள்"],
-  ["Brickwork", "செங்கல் வேலை"],
-  ["Architectural details", "சிறப்பு அம்சங்கள்"],
-  ["Roof", "கூரை"],
-  ["Water & power preparation", "நீர் மற்றும் மின்வசதி"],
-  ["Cement plaster", "சிமெண்ட் பூச்சு"],
-  ["White primer", "வெள்ளை அடிப்பூச்சு"],
-  ["Exterior paint", "வெளிப்புற வண்ணம்"],
-  ["Finishing", "இறுதிப் பணிகள்"],
-  ["Completed photograph", "கட்டிடத்தின் அசல் படம்"],
+  ["Land preparation", "மனை தயாரிப்பு", "Aerial view", "மேல்நோக்குப் பார்வை"],
+  ["Excavation", "மண் அகழ்வு", "Isometric depth", "ஆழமான முப்பரிமாணப் பார்வை"],
+  ["Steel reinforcement", "கம்பி அமைப்பு", "Close 3/4 angle", "நெருக்கமான முக்கால் பார்வை"],
+  ["Foundation & plinth", "அடித்தளம் மற்றும் மேடை", "Elevated corner", "உயர்ந்த மூலைப் பார்வை"],
+  ["Columns", "தூண்கள்", "Low 3/4 angle", "தாழ்வான முக்கால் பார்வை"],
+  ["Beams & slabs", "உத்திரங்கள் மற்றும் தளங்கள்", "Structural frame", "கட்டமைப்புப் பார்வை"],
+  ["Rising floors", "மேல்தளங்கள்", "Rising elevation", "உயரும் கோணப் பார்வை"],
+  ["Brickwork", "செங்கல் வேலை", "Corner masonry", "முகப்பு மற்றும் பக்கப் பார்வை"],
+  ["Architectural details", "சிறப்பு அம்சங்கள்", "Cutaway feature", "சிறப்பு உள்பார்வை"],
+  ["Roof & terrace", "கூரை மற்றும் மாடி", "Rooftop angle", "மேல்தளப் பார்வை"],
+  ["Water & power preparation", "நீர் மற்றும் மின்வசதி", "Utility close-up", "குழாய் மற்றும் மின் இணைப்பு"],
+  ["Cement plaster", "சிமெண்ட் பூச்சு", "Exterior 3/4 view", "வெளிப்புற முக்கால் பார்வை"],
+  ["White primer", "வெள்ளை அடிப்பூச்சு", "Smooth exterior", "சீரான வெளிப்புறப் பார்வை"],
+  ["Exterior paint", "வெளிப்புற வண்ணம்", "Architectural pan", "நிறப் பூச்சு நகர்வு"],
+  ["Finishing", "இறுதிப் பணிகள்", "Street-level view", "தெரு நிலைப் பார்வை"],
+  ["Completed photograph", "கட்டிடத்தின் அசல் படம்", "Original photo angle", "அசல் புகைப்படக் கோணம்"],
 ];
 
 type Props = {
@@ -49,46 +49,54 @@ export default function Construction({
     [ready, show] = useState(false);
   const still = reduced || failed;
   const t = (en: string, ta: string) => (lang ? ta : en);
+  const slug = directory.match(/project-\d+/)?.[0] || "project-04";
 
   useEffect(() => {
     if (still) return;
     const controller = new AbortController();
     const img = photo.current!;
     let trigger: { progress: number; kill: () => void } | undefined;
+    let dispose3D: (() => void) | undefined;
+
     async function start() {
-      const [mod, data, gsapMod, stMod] = await Promise.all([
-        import("./frames"),
-        fetch(directory + "/layers.json", { signal: controller.signal }).then(
-          (r) => r.json(),
-        ),
+      const [gsapMod, stMod] = await Promise.all([
         import("gsap"),
         import("gsap/ScrollTrigger"),
         img.decode(),
       ]);
       if (controller.signal.aborted) return;
+
       const gsap = gsapMod.default;
       const { ScrollTrigger } = stMod;
       gsap.registerPlugin(ScrollTrigger);
-      const prepared = new Map<number, HTMLImageElement>();
-      const { frames, ...paths } = data;
-      const draw = mod.renderer(canvas.current!, img, paths, (n) => {
-        const bitmap = prepared.get(n);
-        return bitmap?.complete && bitmap.naturalWidth ? bitmap : undefined;
-      });
-      function preload(index: number) {
-        if (innerWidth < 760 || !frames) return;
-        for (const key of prepared.keys())
-          if (Math.abs(key - index) > 2) prepared.delete(key);
-        for (let n = index; n <= index + 2; n++) {
-          const file = frames[n - 1];
-          if (file && !prepared.has(n)) {
-            const bitmap = new Image();
-            bitmap.decoding = "async";
-            bitmap.src = directory + "/" + file;
-            prepared.set(n, bitmap);
-          }
-        }
+
+      let draw: ((progress: number) => void) | undefined;
+
+      try {
+        const threeMod = await import("./threeDiorama");
+        if (controller.signal.aborted) return;
+        const diorama = threeMod.createThreeDiorama(canvas.current!, slug);
+        dispose3D = diorama.dispose;
+        draw = diorama.render;
+      } catch {
+        // Honest fallback to 2D Canvas sequence when WebGL is unavailable
+        const [mod, data] = await Promise.all([
+          import("./frames"),
+          fetch(directory + "/layers.json", { signal: controller.signal }).then(
+            (r) => r.json(),
+          ),
+        ]);
+        if (controller.signal.aborted) return;
+        const prepared = new Map<number, HTMLImageElement>();
+        const { frames, ...paths } = data;
+        draw = mod.renderer(canvas.current!, img, paths, (n) => {
+          const bitmap = prepared.get(n);
+          return bitmap?.complete && bitmap.naturalWidth ? bitmap : undefined;
+        });
       }
+
+      if (controller.signal.aborted || !draw) return;
+
       let last = -1,
         currentStage = -1;
       function update(p: number) {
@@ -97,17 +105,16 @@ export default function Construction({
         const progress = Math.min(1, p / 0.97);
         const index = Math.min(15, Math.floor(progress * 16));
         if (index !== currentStage) {
-          preload(index);
           set(index);
           currentStage = index;
         }
         if (bar.current) bar.current.style.transform = "scaleX(" + progress + ")";
-        img.style.opacity = progress === 1 ? "1" : "0";
-        if (canvas.current)
-          canvas.current.style.transform =
-            "scale(" + (1 + 0.026 * Math.sin(Math.PI * progress)) + ")";
-        draw(progress);
+        const photoAlpha =
+          progress >= 0.935 ? Math.min(1, (progress - 0.935) / 0.06) : 0;
+        img.style.opacity = String(photoAlpha);
+        draw!(progress);
       }
+
       trigger = ScrollTrigger.create({
         trigger: wrap.current!,
         start: "top top",
@@ -118,17 +125,20 @@ export default function Construction({
       update(trigger.progress);
       show(true);
     }
+
     start().catch(() => {
       if (!controller.signal.aborted) {
         img.style.opacity = "1";
         fail(true);
       }
     });
+
     return () => {
       controller.abort();
       trigger?.kill();
+      dispose3D?.();
     };
-  }, [directory, still]);
+  }, [directory, slug, still]);
 
   const scrollToStage = (targetStage: number) => {
     const el = wrap.current;
@@ -148,12 +158,14 @@ export default function Construction({
     else scrollToStage(15);
   };
 
+  const activeIdx = still ? 15 : stage;
   const stageLabel =
     !still && stage === 8 && directory.includes("project-02")
       ? t("Parking & lift", "வாகன நிறுத்தம் மற்றும் மின்தூக்கி")
       : !still && stage === 8 && /project-0[58]/.test(directory)
         ? t("Internal staircase", "உள்புறப் படிக்கட்டு")
-        : labels[still ? 15 : stage][lang];
+        : labels[activeIdx][lang];
+  const camLabel = labels[activeIdx][lang + 2];
 
   return (
     <div
@@ -190,6 +202,11 @@ export default function Construction({
               }
             }}
           />
+          {!still && (
+            <span className="cam-tag" aria-hidden="true">
+              {camLabel}
+            </span>
+          )}
         </div>
         <div className="build-caption">
           {!still && (

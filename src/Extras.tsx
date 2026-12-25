@@ -113,7 +113,10 @@ export default function Extras({
       ];
   const chosen = data.filter((p) => saved.ids.includes(p.slug));
   const msg = whatsapp(
-    t("I like these projects", "எனக்குப் பிடித்த திட்டங்கள்") +
+    t(
+      "Hello Srinivasan Sir, I like these projects from MSV Construction:",
+      "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction-இன் இந்தத் திட்டங்கள் எனக்குப் பிடித்துள்ளன:",
+    ) +
       "\n" +
       chosen.map((p) => summary(p, l)).join("\n\n"),
   );
@@ -176,7 +179,12 @@ export default function Extras({
               {c.photo && (
                 <img src={c.photo} width="110" height="110" alt={c.name} />
               )}
-              {c.name}
+              {c.name && (
+                <div className="card-engineer">
+                  <strong>{c.name}</strong>
+                  <span>{c.role?.[l] || t("Civil Engineer | MSV Construction", "கட்டிடப் பொறியாளர் | MSV Construction")}</span>
+                </div>
+              )}
               <p>
                 {[...c.services, c.onlinePlanning]
                   .map((pair) => pair[l])
@@ -195,7 +203,10 @@ export default function Extras({
             <a href={"tel:" + c.phone}>{t("Call", "அழைக்க")}</a>
             <a
               href={whatsapp(
-                t("Hello MSV Construction", "வணக்கம் MSV Construction"),
+                t(
+                  "Hello Srinivasan Sir, I would like to discuss a construction or planning requirement with MSV Construction.",
+                  "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction மூலம் கட்டுமானம் அல்லது வரைபடத் தேவை குறித்துப் பேச விரும்புகிறேன்.",
+                ),
               )}
             >
               WhatsApp
@@ -370,7 +381,10 @@ export default function Extras({
             className="pill"
             href={whatsapp(
               [
-                t("My requirements", "எனது தேவைகள்"),
+                t(
+                  "Hello Srinivasan Sir, here are my construction checklist requirements for MSV Construction:",
+                  "வணக்கம் ஸ்ரீனிவாசன் சார், MSV Construction-க்கான எனது கட்டுமானத் தேவைப் பட்டியல்:",
+                ),
                 ...list.flatMap((name, i) =>
                   checked[i]?.trim() ? [name + " – " + checked[i]] : [],
                 ),

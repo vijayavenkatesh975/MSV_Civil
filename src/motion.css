@@ -584,19 +584,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.planning-form button {
-  grid-column: 1/-1;
-  justify-self: start;
-  white-space: normal;
-  padding-block: 14px;
-}
-
-.planning-form button {
-  order: 2;
-}
-.planning-form output {
-  order: 1;
-}
 @media (max-width: 760px) {
   .remote-plan,
   .plan-copy,
@@ -606,8 +593,5 @@
   .remote-plan .blueprint {
     grid-row: 1;
     height: 125px;
-  }
-  .planning-form button {
-    width: 100%;
   }
 }

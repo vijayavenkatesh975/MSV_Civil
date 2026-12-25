@@ -7,27 +7,27 @@ const pages = [
   [
     "/",
     "Residential construction and online planning",
-    "Explore completed buildings and discuss a construction project or 2D floor plan with an independent civil engineer.",
+    "Explore completed buildings and discuss a construction project or 2D floor plan with Srinivasan, Civil Engineer at MSV Construction.",
   ],
   [
     "/contact",
-    "Contact the engineer",
-    "Call, request a callback or send construction requirements through WhatsApp.",
+    "Contact Srinivasan | Civil Engineer",
+    "Call, request a callback or send construction requirements to Srinivasan, Civil Engineer at MSV Construction, through WhatsApp.",
   ],
   [
     "/contact/planning",
     "Online planning and design",
-    "Request a 2D house plan remotely and discuss drawings, revisions and pricing.",
+    "Request a 2D house plan remotely from Srinivasan, Civil Engineer at MSV Construction, and discuss drawings, revisions and pricing.",
   ],
   [
     "/tools",
     "Land and planning tools",
-    "Convert land units, preview a rectangular plot and prepare a checklist for the engineer.",
+    "Convert land units, preview a rectangular plot and prepare a checklist for Srinivasan at MSV Construction.",
   ],
   [
     "/contact-card",
-    "Digital visiting card",
-    "Save the MSV Construction phone number, view services and share the visiting card.",
+    "Digital visiting card — Srinivasan",
+    "Save Srinivasan's MSV Construction contact details, view services and share the visiting card.",
   ],
   [
     "/shortlist",
@@ -68,6 +68,15 @@ const schemaObj = {
   url: domain,
   telephone: c.phone,
   logo: new URL("/mark.svg", domain).href,
+  ...(c.name
+    ? {
+        founder: {
+          "@type": "Person",
+          name: c.name,
+          jobTitle: "Civil Engineer",
+        },
+      }
+    : {}),
 };
 if (Array.isArray(c.areas) && c.areas.length > 0) {
   schemaObj.areaServed = c.areas;
