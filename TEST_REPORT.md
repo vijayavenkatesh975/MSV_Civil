@@ -38,3 +38,5 @@
    - Verified smooth ambient gradient transitions on both desktop (`1440×900`) and mobile (`390×844`) in dark and light themes with zero horizontal overflow.
 5. **`.local/qa-check.mjs`** — **PASSED**
    - Verified interactive `.build-nav` stage jumps, `#project-details` quick-jump, `/tools`, `/contact-card`, `/contact/planning` mobile layout, and captured desktop & mobile visual QA screenshots (`home-desktop.png`, `project02-stage09.png`, `project02-stage14.png`, `tools-desktop.png`, `card-desktop.png`, `planning-mobile.png`) with zero console/page errors.
+6. **Live Render Verification (`.local/live-check.mjs` against `https://msv-construction-c4eh.onrender.com`)** — **PASSED**
+   - Verified live deployment serving `index-3PW_c7K3.js` (`200 OK`), `/sitemap.xml` (`200 OK`), `/robots.txt` (`200 OK`), all 9 `/projects/project-01..09` routes (`[data-ready="true"]`, `.spec`, `.build-nav` stage jump), `/tools`, `/contact-card`, `/shortlist`, `/faq`, `/contact/planning`, and mobile `390×844` layout with `0` console/page errors and `0` failed assets.
