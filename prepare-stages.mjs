@@ -15,7 +15,7 @@ try {
   for (const project of projects.filter((p) => p.animation)) {
     const dir = "public" + project.animation;
     const paths = JSON.parse(fs.readFileSync(dir + "/layers.json", "utf8"));
-    delete paths.frames;
+    delete paths.frames;paths.feature=project.internalStairs?"stairs":project.liftAvailable?"lift":"openings";
     const jpeg = fs.readFileSync(dir + "/completed.jpeg").toString("base64");
     const files = await page.evaluate(
       async ({ paths, jpeg }) => {
@@ -24,8 +24,8 @@ try {
         await img.decode();
         const canvas = document.createElement("canvas");
         const draw = window.renderBuilding(canvas, img, paths);
-        return Array.from({ length: 10 }, (_, i) => {
-          draw((i + 1) / 11);
+        return Array.from({ length: 15 }, (_, i) => {
+          draw((i + 1) / 16);
           return canvas.toDataURL("image/webp", 0.93).split(",")[1];
         });
       },

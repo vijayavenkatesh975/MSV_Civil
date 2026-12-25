@@ -1,59 +1,84 @@
 # MSV Construction
 
-An English and Tamil civil engineering portfolio. Visitors can browse nine completed building photographs, zoom, share project links, call the engineer or prepare a WhatsApp enquiry. The static frontend has no database, admin portal or message delivery service. Only language and theme preferences are saved. The visitor sends the message in WhatsApp.
+An English and Tamil civil engineering portfolio for **MSV Construction**. Visitors can explore nine completed building projects with scroll-driven 16-stage construction visualizations, zoomable galleries, planning tools, a digital visiting card, downloadable PDF portfolio, and bilingual WhatsApp enquiry preparation. The static frontend has no database, admin portal, authentication, or message delivery service; only language (`localStorage.language`), theme (`localStorage.theme`), and project shortlist (`localStorage.savedMSV`) preferences are stored locally in the browser.
 
 ## Run locally
 
-Install Node.js 22.12 or later with npm and Git. Open a terminal in the repository folder. Run these commands in order.
+Install Node.js 22.12 or later with npm and Git. Open a terminal in the repository folder and run:
 
     npm ci
     npm run dev
 
-Open the local URL printed by Vite. Press Ctrl+C to stop. Run the following before committing changes.
+Open the local URL printed by Vite. Run the following before committing changes:
 
     npm run build
     npm test
 
-The build runs TypeScript, generates dist with Vite and writes project-specific HTML. The Playwright smoke test uses installed Microsoft Edge and port 4173. It intercepts the enquiry popup without contacting customers. It expects the initial nine-project fixture, labelled example specifications and the current phone number. Update check.mjs when those change. Screenshots are ignored by Git.
+Additional verification scripts (requires Microsoft Edge installed):
+
+- `node construction-check.mjs` — verifies all 9 projects' 16 construction stages, forward/reverse scroll, skip, replay, per-project asset isolation, and `completed.jpeg` byte-match against `building assets/`.
+- `node business-check.mjs` — verifies project cards, filters, shortlist, sharing, tools (land converter, plot preview, checklist), callback enquiry, FAQ, and `.vcf` / `.png` / `.pdf` downloads.
+- `node scroll-check.mjs` — verifies ambient scroll gradient transitions and frame pacing.
 
 ## Where things live
 
-- src/main.tsx contains React Router pages, navigation, galleries, bilingual text and motion. React, TypeScript, Tailwind, GSAP ScrollTrigger, Lenis, Motion, Swiper and Lucide run in the browser.
-- src/Enquiry.tsx builds and previews WhatsApp messages locally.
-- src/company.json holds the business details. Set phone with + and country code. Set whatsapp using digits only including country code. Set experience to the verified minimum shown with a plus sign, or zero to hide the counter. Set hero to the chosen project slug. Add optional profile fields only after verification.
-- services in company.json accepts pairs such as [["Planning","திட்டமிடல்"]]. An empty list shows a discussion prompt. The examples list is unpublished.
-- For bilingual copy edit the English first and Tamil second in t() calls in the two TSX files. The timeline uses pairs for both titles and explanations. Save as UTF-8.
-- src/style.css defines Tailwind theme aliases, monochrome tokens, pastel surfaces, lighting, breakpoints and animation timing. index.html includes the short opening sequence. Keep reduced-motion fallbacks when changing effects.
+- `src/main.tsx` — React Router routes, hero, portfolio filters, services, 7-step process blueprint, about section, project detail views, and lightbox modal.
+- `src/Construction.tsx` & `src/frames.ts` — 16-stage project-specific architectural diorama renderer (desktop preloaded WebPs + mobile live Canvas + reduced-motion photo fallback) with interactive stage navigation, Skip, and Replay.
+- `src/ProjectsCarousel.tsx` & `src/Lightbox.tsx` — lazy-loaded Swiper carousel and zoomable photo modal.
+- `src/Extras.tsx`, `src/portfolio.tsx` & `src/Enquiry.tsx` — `/tools`, `/shortlist`, `/faq`, `/contact-card`, requirement selector, and WhatsApp enquiry preview forms.
+- `src/company.json` — business configuration (`brand`, `phone`, `whatsapp`, `url`, `services`, `onlinePlanning`, `hero`, and optional verified profile/area fields).
+- `src/projects.json` — structured specifications, image dimensions, and animation paths for all nine buildings.
+- `src/style.css`, `src/motion.css`, `src/construction.css`, `src/extras.css` — monochrome, pastel, and RGB accent design tokens, layout, and animations.
+- `portfolio.py` — regenerates `public/qr.png`, `public/MSV.vcf`, `public/MSV.png`, and `public/portfolio.pdf` from `src/company.json` and `src/projects.json`.
 
-## Add photographs
+## Business information configuration
 
-1. Keep originals in the local, ignored building assets folder. Review signage, location details and permissions before sharing. Export an upright WebP copy without GPS metadata. Keep the full frame and original proportions.
-2. Create public/images/projects/project-10 and put front.webp inside it.
-3. Add a comma after the previous object in src/projects.json and append the following object before the closing bracket.
+Edit `src/company.json`:
+- `phone`: confirmed number with `+` and country code (`+919380614590`).
+- `whatsapp`: digits only with country code (`919380614590`).
+- `url`: deployed HTTPS origin (`https://msv-construction-c4eh.onrender.com`).
+- Leave `name`, `photo`, `qualifications`, `experience`, `background`, `expertise`, `philosophy`, and `areas` empty/null (`""`, `null`, `[]`) and `renovation` / `consultation` as `false` until genuinely confirmed. The UI automatically hides empty fields.
+- After changing `phone`, `url`, `services`, or `projects.json`, re-run `python portfolio.py` to keep `qr.png`, `MSV.vcf`, `MSV.png`, and `portfolio.pdf` in sync.
 
-    {"slug":"project-10","images":["/images/projects/project-10/front.webp"]}
+## Add future projects & photographs
 
-Remove the example object when adding verified floors and bhk. Sample specifications are illustrative only. Phone and WhatsApp details are on /contact, with project context passed via the project query parameter. Stage illustrations are in src/Stage.tsx and animation rules in src/motion.css.
+1. Keep original photographs in the local, Git-ignored `building assets/` folder. Review signage, privacy, and permissions before publishing.
+2. Export upright WebP copies (`front.webp` full resolution and `small.webp` 640px wide) without GPS/EXIF metadata into `public/images/projects/project-10/`.
+3. Add a new object to `src/projects.json` with `slug`, `id`, `title`, `ta`, `category`, `buildingType`, `images`, `small`, `width`, `height`, `smallHeight`, `squareFeet`, and confirmed specs (`bhk`, `floors`, `terrace`, `duplex`, `internalStairs`, `parking`, `liftAvailable` — keep unconfirmed fields `null`). Include units in area values.
+4. Keep existing slugs unchanged to preserve shared URLs.
 
-The first nine folders correspond to Building 1 through Building 9. No files were grouped. Add further paths to images only when confirmed to show the same building. The first image is the cover. Optional small is the path to a 640 pixel wide cover and width is the original cover width in pixels. If replacing a cover update both or omit both. Keep at least one project and one photo per entry.
+## Project construction animation pipeline
 
-Use unique lowercase slugs with hyphens. Keep the slug unchanged to preserve shared links. By default project numbers follow array order. Optional title, location, buildingType, bhk, plotArea, builtUpArea, floors, liftAvailable, completionYear and description may be omitted or null. Include units in area values. Use true or false for confirmed lift availability. Update the homepage social image in index.html if changing the hero.
+Each `projects.json` `animation` path points to `public/images/projects/project-XX/animation/`:
+- `completed.jpeg`: unmodified photograph verified against `building assets/Building N.jpeg` (stripped of sensitive metadata if needed before commit).
+- `layers.json`: normalized `300 × 300` vector masks (`outline`, `ground`, `posts`, `slabs`, `openings`, `roof`, `finish`) and `feature` (`"openings"`, `"lift"`, or `"stairs"`) traced specifically to that photograph.
+- `stage-01.webp` through `stage-15.webp`: pre-rendered stage frames generated by `src/frames.ts`.
 
-## GitHub and Render
+To regenerate all 15 WebP stage frames for every configured project after updating `layers.json` or `src/frames.ts`:
 
-The GitHub repository is public. Never commit private originals, customer details or secrets. Review changes using git status, git add with individual paths and git diff --cached. Commit using git commit -m followed by a quoted description, then git push origin main.
+    node prepare-stages.mjs
 
-After business approval, connect GitHub in Render and create a Static Site from vijayavenkatesh975/Civil on main. Use render.yaml as a Blueprint or set build command npm ci && npm run build, publish directory dist, and rewrite /* to /index.html for client routing. Select automatic deployment on commit when ready. Creating the site can make it public immediately.
+Then rebuild and verify every stage across desktop and mobile:
 
-Set SITE_URL to the full public HTTPS origin and rebuild for absolute social previews and sitemap.xml. The build also recognizes RENDER_EXTERNAL_URL. Verify robots.txt, sitemap.xml, direct project URLs such as /projects/project-04, and native WhatsApp and call handoff on a real phone before announcing. No paid API or secret is required.
-Project entries can include exterior (three English/Tamil pairs), story (English/Tamil pair), specifications (items with bilingual label and value pairs), and milestones (items with date and bilingual title). When milestones are absent, visitors see a clearly labelled general process instead of project history.
+    npm run build
+    node construction-check.mjs
 
-## Project construction sequences
+## GitHub and Render deployment
 
-Each projects.json animation path points to one building directory. completed.jpeg is the unmodified photograph, verified against the corresponding local Building N.jpeg. Keep published copies free of sensitive metadata. Retain permission for visible signage. The original building assets folder is local only.
+The GitHub repository is `https://github.com/vijayavenkatesh975/MSV_Civil` (`main` branch). Never commit `building assets/`, `.local/`, credentials, or private personal data.
 
-The seven SVG paths in layers.json use a normalized 300 by 300 photo plane. Trace each new building separately. The outline, ground, posts, slabs, openings, roof and finish paths are illustration masks only. They cannot establish actual construction details or dates. Omit animation on projects without artwork.
+Render static site configuration (`render.yaml`):
+- **Branch**: `main`
+- **Build command**: `npm ci && npm run build`
+- **Publish directory**: `dist`
+- **Auto-deploy**: enabled on commit to `main`
+- **Rewrite rule**: `/*` -> `/index.html` (for SPA client routing, alongside pre-rendered route directories generated by `sitemap.mjs`)
 
-For a new animation, copy the approved JPEG, trace the paths and run node prepare-stages.mjs with Node 22.13+ and Edge installed. This regenerates the ten WebP stages for every configured project. Back up custom artwork first. To use manual frames, list ten transparent, equally sized, full-frame WebP filenames in order under frames in layers.json. Mobile and missing frames use the traced Canvas version. Reduced motion shows the photo directly. Keep the animation path aligned with the project cover.
+### Google Search Console & Custom Domain Setup
 
-Run npm run build followed by node construction-check.mjs for scroll, reverse, skip, replay, per-project request isolation and source comparisons. This last test requires the local originals. Run npm test for site regression coverage.
+1. **Custom domain**: Add your custom domain in the Render dashboard (*Settings → Custom Domains*), configure the DNS `CNAME` / `ALIAS` records provided by Render, and wait for HTTPS certificate provisioning.
+2. **Update site URL**: Update `url` in `src/company.json` (and/or set `SITE_URL=https://yourdomain.com` in Render Environment Variables), run `python portfolio.py`, then run `npm run build` so canonical tags, Open Graph URLs, `sitemap.xml`, `robots.txt`, QR codes, VCF, and PDF portfolio all point to the new domain.
+3. **Google Search Console**:
+   - Open Google Search Console and add a *Domain* or *URL-prefix* property for your verified HTTPS URL.
+   - Verify ownership using the DNS TXT record (recommended for custom domains) or the HTML verification file/meta tag.
+   - Submit `https://<your-domain>/sitemap.xml` under *Sitemaps* and inspect key URLs (`/`, `/projects/project-01`, `/contact`, `/contact-card`).

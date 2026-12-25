@@ -2,36 +2,67 @@ import { useState } from "react";
 export default function Enquiry({
   t,
   planning,
+  mode,
   inquiry,
   wa,
 }: {
   t: (a: string, b: string) => string;
   planning: boolean;
+  mode: number;
   inquiry: string;
   wa: (s: string) => string;
 }) {
   const [values, set] = useState<string[]>([]);
-  const requiredCount = planning ? 2 : 3;
-  const labels = planning
-    ? [
-        t("Customer name", "பெயர்"),
-        t("Project location", "கட்டுமான இடம்"),
-        t("Plot length", "நிலத்தின் நீளம்"),
-        t("Plot width", "நிலத்தின் அகலம்"),
-        t("Plot facing direction", "மனை நோக்கும் திசை"),
-        t("Number of floors", "தளங்களின் எண்ணிக்கை"),
-        t("Rooms and BHK requirements", "அறைகள் மற்றும் BHK தேவைகள்"),
-        t("Parking requirements", "வாகன நிறுத்தத் தேவைகள்"),
-        t("Vastu preferences", "வாஸ்து விருப்பங்கள்"),
-        t("Additional requirements", "கூடுதல் தேவைகள்"),
-      ]
-    : [
-        t("Name", "பெயர்"),
-        t("Construction location", "கட்டுமான இடம்"),
-        t("Requirement", "தேவை"),
-        t("Plot area (optional)", "நில அளவு (விருப்பம்)"),
-        t("Additional information (optional)", "கூடுதல் தகவல் (விருப்பம்)"),
-      ];
+  const requiredCount = mode === 4 ? 1 : 2;
+  const name = t("Customer name", "பெயர்"),
+    location = t("Project location", "கட்டுமான இடம்"),
+    time = t("Preferred callback time", "அழைக்க விரும்பும் நேரம்"),
+    more = t("Additional requirements", "கூடுதல் தேவைகள்");
+  const size = [
+    t("Plot length", "நிலத்தின் நீளம்"),
+    t("Plot width", "நிலத்தின் அகலம்"),
+  ];
+  const floors = [
+    t("Number of floors", "தளங்களின் எண்ணிக்கை"),
+    t("BHK requirements", "படுக்கையறை எண்ணிக்கை"),
+  ];
+  const park = t("Parking requirements", "வாகன நிறுத்தத் தேவைகள்");
+  const labels =
+    mode === 4
+      ? [name, time]
+      : mode === 3
+        ? [name, location, t("Consultation needs", "ஆலோசனை விவரம்"), time]
+        : mode === 2
+          ? [
+              name,
+              location,
+              t("Existing building type", "கட்டிட வகை"),
+              t("Renovation needs", "புதுப்பிக்கும் பணிகள்"),
+              more,
+            ]
+          : planning
+            ? [
+                name,
+                location,
+                ...size,
+                t("Plot facing direction", "மனை நோக்கும் திசை"),
+                ...floors,
+                t("Room requirements", "அறை விவரம்"),
+                park,
+                t("Vastu preferences", "வாஸ்து விருப்பங்கள்"),
+                more,
+              ]
+            : [
+                name,
+                location,
+                t("Plot area", "மனை பரப்பளவு"),
+                ...size,
+                ...floors,
+                park,
+                t("Budget", "செலவுத் திட்டம்"),
+                t("Expected timeline", "எதிர்பார்க்கும் காலம்"),
+                more,
+              ];
   const message = [
     inquiry,
     ...labels.flatMap((label, i) =>
@@ -46,12 +77,28 @@ export default function Enquiry({
         window.open(wa(message), "_blank", "noopener");
       }}
     >
+      <strong className="col-span-full">
+        {mode === 4
+          ? t(
+              "Callback request · time subject to confirmation",
+              "அழைப்புக்கான கோரிக்கை · நேரம் உறுதி செய்யப்பட வேண்டும்",
+            )
+          : t(
+              "Enter what you know. Include units for measurements.",
+              "தெரிந்த விவரங்களை மட்டும் நிரப்புங்கள். அளவுகளுடன் அலகுகளையும் குறிப்பிடுங்கள்.",
+            )}
+      </strong>
+      <datalist id="unknown">
+        <option value={t("Not sure yet", "இன்னும் முடிவு செய்யவில்லை")} />
+      </datalist>
       {labels.map((label, i) => (
         <label key={i}>
           {label}
+          {i < requiredCount ? " *" : ""}
           <input
             required={i < requiredCount}
-            maxLength={250}
+            list={i >= requiredCount ? "unknown" : undefined}
+            maxLength={120}
             pattern={i < requiredCount ? ".*\\S.*" : undefined}
             value={values[i] || ""}
             onChange={(e) => {

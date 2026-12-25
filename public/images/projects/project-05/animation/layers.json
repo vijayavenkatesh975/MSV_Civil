@@ -6,6 +6,7 @@
   "openings": "M65 85L165 100V151L65 141Z M198 104L241 108V146H198Z M65 178L228 185V246H65Z M45 101L52 91V118L45 124Z",
   "roof": "M58 28L172 50L195 59L202 49L263 62V96L58 61Z M195 85L247 93V108L195 99Z",
   "finish": "M13 185H75V250H13Z M104 187H225V247H104Z M65 85L95 90V144H65Z M102 118L165 125V150L102 143Z M198 50L261 62V92L198 84Z",
+  "feature": "stairs",
   "frames": [
     "stage-01.webp",
     "stage-02.webp",
@@ -16,6 +17,11 @@
     "stage-07.webp",
     "stage-08.webp",
     "stage-09.webp",
-    "stage-10.webp"
+    "stage-10.webp",
+    "stage-11.webp",
+    "stage-12.webp",
+    "stage-13.webp",
+    "stage-14.webp",
+    "stage-15.webp"
   ]
 }

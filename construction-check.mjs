@@ -36,10 +36,12 @@ try {
         const next = () =>
           new Promise((resolve) => requestAnimationFrame(resolve));
         const results = [];
-        for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 5]) {
+        for (const i of [
+          1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 5,
+        ]) {
           scrollTo(
             0,
-            ((box.offsetHeight - innerHeight) * 0.97 * (i - 0.01)) / 11,
+            ((box.offsetHeight - innerHeight) * 0.97 * (i - 0.01)) / 16,
           );
           for (let j = 0; j < 12 && +box.dataset.stage !== i; j++) await next();
           await next();
@@ -53,13 +55,13 @@ try {
       });
       assert.deepEqual(
         stages.map((a) => a[0]),
-        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 5],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 5],
       );
       assert(stages.every((a) => Math.abs(a[1]) < 2));
-      assert(new Set(stages.map((a) => a[2])).size >= 10);
+      assert(new Set(stages.map((a) => a[2])).size >= 15);
       if (i === 3 && !mobile) await page.screenshot({ path: "preview.png" });
       await page.click(".build-pin>div:first-child button");
-      await page.waitForSelector('[data-stage="11"]');
+      await page.waitForSelector('[data-stage="16"]');
       assert.equal(
         await page
           .locator(".build-art img")
@@ -73,6 +75,10 @@ try {
       );
       await page.click(".build-caption button");
       await page.waitForSelector('[data-stage="1"]');
+      if (i === 0 || i === 1 || i === 4) {
+        await page.locator(".build-nav button").nth(8).click();
+        await page.waitForSelector('[data-stage="9"]');
+      }
       assert(
         await page.evaluate(
           (slug) =>

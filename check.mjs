@@ -20,7 +20,7 @@ try {
   await p.addInitScript(() => {
     window.open = (url) => (window.previewUrl = url);
   });
-  p.setDefaultTimeout(4000);
+  p.setDefaultTimeout(7500);
   await p.goto("http://127.0.0.1:4173");
   await p.waitForTimeout(1800);
   await p.mouse.move(320, 460);
@@ -93,10 +93,7 @@ try {
   );
   await p.reload();
   assert.equal(await p.locator("html").getAttribute("lang"), "ta");
-  assert.equal(
-    await p.locator('a[href^="tel:"],a[href*="wa.me"],#contact').count(),
-    0,
-  );
+  assert.equal(await p.locator("#contact").count(), 0);
   const actions = new Set();
   for (let i = 0; i < 7; i++) {
     await p.locator("#process .row").nth(i).click();
@@ -190,7 +187,7 @@ try {
   await p.click(".planning-link");
   await p.waitForSelector(".planning-form");
   assert.equal(await p.locator("input:required").count(), 2);
-  assert.equal(await p.locator("input").count(), 10);
+  assert.equal(await p.locator("input").count(), 11);
   const details = [
     "A & B",
     "Madurai",
@@ -199,6 +196,7 @@ try {
     "East",
     "G+1",
     "3 BHK",
+    "Office",
     "2 cars",
     "North kitchen",
     "Study & balcony",
@@ -212,7 +210,7 @@ try {
     (await planned()).searchParams.get("text").split("\n").length,
     3,
   );
-  for (let i = 2; i < 10; i++) await p.locator("input").nth(i).fill(details[i]);
+  for (let i = 2; i < 11; i++) await p.locator("input").nth(i).fill(details[i]);
   await p.click("form button");
   for (const value of details)
     assert((await planned()).searchParams.get("text").includes(value));

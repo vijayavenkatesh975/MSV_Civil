@@ -17,6 +17,11 @@
     <script>
       try {
         document.documentElement.dataset.theme = localStorage.theme || "dark";
+        if (sessionStorage.msvIntro || location.pathname !== "/") {
+          document.documentElement.dataset.skipIntro = "1";
+        } else {
+          sessionStorage.msvIntro = "1";
+        }
       } catch {}
     </script>
   </head>
@@ -37,14 +42,17 @@
         color: white;
         text-align: center;
         font: 600 18px sans-serif;
-        animation: exit 1.15s forwards;
+        animation: exit 0.72s cubic-bezier(0.22, 0.7, 0.28, 1) forwards;
+      }
+      [data-skip-intro="1"] #intro {
+        display: none;
       }
       #intro svg {
         stroke-dasharray: 500;
-        animation: sketch 0.85s;
+        animation: sketch 0.55s ease-out;
       }
       #intro span {
-        animation: show 0.65s;
+        animation: show 0.45s ease-out;
       }
       @keyframes sketch {
         from {
@@ -60,13 +68,13 @@
         }
       }
       @keyframes exit {
-        65% {
+        42% {
           opacity: 1;
         }
         100% {
           opacity: 0;
           visibility: hidden;
-          transform: translateY(-5%);
+          transform: translateY(-4%);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -76,7 +84,7 @@
       }
     </style>
     <div aria-hidden="true" id="intro">
-      <svg viewBox="0 0 160 90" width="180" stroke="#bfe3ff" fill="none">
+      <svg viewBox="0 0 160 90" width="180" height="101" stroke="#bfe3ff" fill="none">
         <path
           d="M8 80H152M30 80V28L80 6L130 28V80M80 6V80M40 80V37L70 24V80M90 35H120V52H90Z"
         /></svg

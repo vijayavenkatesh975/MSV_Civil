@@ -6,6 +6,7 @@
   "openings": "M32 66H127V123H32Z M173 80Q198 50 219 79V121H173Z M177 189H222V235H177Z M30 184H128V285H30Z",
   "roof": "M20 39L25 20Q82 20 96 46L122 48L133 10H180L200 0L220 10H268V47L236 41V57H162V70H88Q88 32 20 53Z M15 158L136 159L269 163L275 187L15 176Z",
   "finish": "M4 206Q66 175 139 206V286H4Z M140 219H300V299H140Z M54 119H101V146H54Z M182 116H219V146H182Z",
+  "feature": "openings",
   "frames": [
     "stage-01.webp",
     "stage-02.webp",
@@ -16,6 +17,11 @@
     "stage-07.webp",
     "stage-08.webp",
     "stage-09.webp",
-    "stage-10.webp"
+    "stage-10.webp",
+    "stage-11.webp",
+    "stage-12.webp",
+    "stage-13.webp",
+    "stage-14.webp",
+    "stage-15.webp"
   ]
 }

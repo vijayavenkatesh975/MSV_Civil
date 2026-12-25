@@ -242,7 +242,7 @@ header .quote:hover {
     linear-gradient(90deg, #02070cd9, transparent 82%),
     linear-gradient(#05080c80, transparent 30%, transparent 58%, #020507dc);
 }
-.intro > * {
+.intro > :not(h1) {
   animation: rise 0.9s backwards;
 }
 small,
@@ -955,9 +955,12 @@ article {
 }
 
 :root:not([data-theme="light"]) {
-  --bg: #000;
-  --wash: #000;
-  --panel: #101010;
+  --bg: #000000;
+  --surface-elevated: #0a0a0a;
+  --wash: #0a0a0a;
+  --panel: #141414;
+  --surface-muted: #242424;
+  --border-subtle: #404040;
   --accent: #ededed;
   --tone-a: hsl(calc(220 + var(--wave, 0) * 22) 92% 71%);
   --tone-b: hsl(calc(352 - var(--wave, 0) * 21) 89% 71%);
@@ -966,6 +969,12 @@ article {
   --pool-b: #b600243d;
 }
 [data-theme="light"] {
+  --bg: #ffffff;
+  --surface-elevated: #fafafa;
+  --wash: #fafafa;
+  --panel: #f5f5f5;
+  --surface-muted: #e5e7eb;
+  --border-subtle: #d1d5db;
   --tone-a: hsl(var(--hue, 220) 72% 37%);
   --tone-b: hsl(calc(var(--hue, 220) + 105) 72% 38%);
   --tone-c: hsl(calc(var(--hue, 220) + 54) 62% 36%);
